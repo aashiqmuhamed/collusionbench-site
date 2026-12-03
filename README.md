@@ -28,6 +28,10 @@ stops when the diagram is offscreen or the tab is hidden. Without JavaScript, th
 public-trace diagram remains visible. Edit `index.html`, `site.css`, and
 `homepage.js` for the homepage design.
 
+The landing page moves from the introduction and observation-view diagram to
+findings, then blog and dataset links. The detailed benchmark overview belongs
+in the article rather than a second introduction on the homepage.
+
 All article assets are served from this domain. The site does not embed or
 redirect through ChatGPT. Code is labeled **Coming soon** until its release.
 

@@ -21,24 +21,17 @@ The primary domain is [collusionbench.ai](https://collusionbench.ai/).
 - `/blog/`: the full article, with interactive figures and sortable results.
 - `/methods/`: methods and detailed results.
 
-The homepage includes an illustrative animation of the four observation views.
-Its controls select which records reach the monitor; it does not simulate monitor
-scores. Motion can be paused, starts paused for reduced-motion preferences, and
-stops when the diagram is offscreen or the tab is hidden. Without JavaScript, the
-public-trace diagram remains visible. Edit `index.html`, `site.css`, and
-`homepage.js` for the homepage design.
+The homepage shows a benchmark overview beside the introduction. It restates the
+article's first figure (`assets/diagrams/benchmark-overview.svg`) in HTML, with
+the same labels, colours and icons, so the text stays readable at every width.
+In a narrow card the three steps stack. If that figure changes, update the
+overview in `index.html` to match. Its icons are inlined at the top of
+`index.html`; their sources and hashes are listed in
+[assets/icons/SOURCES.md](assets/icons/SOURCES.md). Edit `index.html` and
+`site.css` for the homepage design. The homepage uses no JavaScript.
 
-The diagram uses the article's visual vocabulary: robots are agents, pale rounded
-boxes are records, and the magnifier is the monitor. Records that do not reach
-the monitor are drawn with a dashed outline and no connector. Its icons are
-inlined at the top of `index.html`; their sources and hashes are listed in
-[assets/icons/SOURCES.md](assets/icons/SOURCES.md). The connector drawing is
-stretched to the diagram's width, so its x coordinates are the column
-percentages in `site.css` times five. Change both together.
-
-The landing page moves from the introduction and observation-view diagram to
-findings, then blog and dataset links. The detailed benchmark overview belongs
-in the article rather than a second introduction on the homepage.
+The landing page moves from the introduction and overview to findings, then blog
+and dataset links.
 
 All article assets are served from this domain. The site does not embed or
 redirect through ChatGPT. Code is labeled **Coming soon** until its release.

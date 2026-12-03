@@ -24,6 +24,10 @@
   const selector = demo.querySelector('.view-selector');
   selector.hidden = false;
   const buttons = [...selector.querySelectorAll('button')];
+  // Transitions stay off until someone uses the diagram; see site.css.
+  const enableTransitions = () => demo.classList.add('is-ready');
+  demo.addEventListener('pointerenter', enableTransitions, { once: true });
+  demo.addEventListener('focusin', enableTransitions, { once: true });
   buttons.forEach(button => button.addEventListener('click', () => {
     const view = views[button.dataset.view];
     demo.dataset.view = button.dataset.view;
@@ -41,6 +45,7 @@
   const updateMotion = () => {
     demo.dataset.motion = play && inView && !document.hidden ? 'playing' : 'paused';
     toggle.textContent = play ? 'Pause motion' : 'Play motion';
+    toggle.dataset.state = play ? 'playing' : 'paused';
   };
   toggle.hidden = false;
   toggle.addEventListener('click', () => { play = !play; updateMotion(); });

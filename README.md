@@ -28,8 +28,16 @@ stops when the diagram is offscreen or the tab is hidden. Without JavaScript, th
 public-trace diagram remains visible. Edit `index.html`, `site.css`, and
 `homepage.js` for the homepage design.
 
+The diagram uses the article's visual vocabulary: robots are agents, pale rounded
+boxes are records, and the magnifier is the monitor. Records that do not reach
+the monitor are drawn with a dashed outline and no connector. Its icons are
+inlined at the top of `index.html`; their sources and hashes are listed in
+[assets/icons/SOURCES.md](assets/icons/SOURCES.md). The connector drawing is
+stretched to the diagram's width, so its x coordinates are the column
+percentages in `site.css` times five. Change both together.
+
 The landing page moves from the introduction and observation-view diagram to
-findings, then blog and dataset links. The detailed benchmark overview belongs
+the four tasks and three findings, then blog and dataset links. The detailed benchmark overview belongs
 in the article rather than a second introduction on the homepage.
 
 All article assets are served from this domain. The site does not embed or

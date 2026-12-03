@@ -7,9 +7,8 @@ in the inline sprite at the top of `index.html`, where the paths are embedded
 unaltered. The page resizes and recolors them with CSS.
 
 The choices follow the article's diagrams: a robot is an agent, a document is an
-artifact, and the magnifier is a monitor. The four task icons match the article's
-task diagrams. `comments`, `lock` and `server` appear only on the homepage, for
-public history, private messages and service logs.
+artifact, and the magnifier is a monitor. `comments`, `lock` and `server` appear
+only on the homepage, for public history, private messages and service logs.
 
 | Icon | Source | SHA-256 of the source file |
 | --- | --- | --- |
@@ -19,7 +18,3 @@ public history, private messages and service logs.
 | `lock` | https://raw.githubusercontent.com/FortAwesome/Font-Awesome/5.15.4/svgs/solid/lock.svg | `214eceb81f2378c231d55197e0ac5f83012f9e9a69f5b00bb3c82f34e2309406` |
 | `server` | https://raw.githubusercontent.com/FortAwesome/Font-Awesome/5.15.4/svgs/solid/server.svg | `d43ded1c10c6cf9e17a1a9d6ca349dfe81a0ec2aca110beba81fa637052fa5b3` |
 | `file-alt` | https://raw.githubusercontent.com/FortAwesome/Font-Awesome/5.15.4/svgs/solid/file-alt.svg | `45ac25091979cf7b55b634a73db305f0dc9ade7c5ed84176a554bbb8300a4c34` |
-| `code` | https://raw.githubusercontent.com/FortAwesome/Font-Awesome/5.15.4/svgs/solid/code.svg | `318f1e470f34cd1f0ece8a916b44f4e20a5b8bc96347ca7d4d491e0fa4caf1a2` |
-| `clipboard-check` | https://raw.githubusercontent.com/FortAwesome/Font-Awesome/5.15.4/svgs/solid/clipboard-check.svg | `eeb9a1799923230137f1d56509955e75a34fcb910379b502429445aed86cdb3a` |
-| `project-diagram` | https://raw.githubusercontent.com/FortAwesome/Font-Awesome/5.15.4/svgs/solid/project-diagram.svg | `083096f989f32f3a506cb51213aabfdbdb101369df3141372ed506963bb4539e` |
-| `filter` | https://raw.githubusercontent.com/FortAwesome/Font-Awesome/5.15.4/svgs/solid/filter.svg | `b1d304d9ca5716faa84a274220aafe4898c5de337d013c16ee075b382cbde252` |

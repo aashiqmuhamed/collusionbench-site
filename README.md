@@ -37,7 +37,7 @@ stretched to the diagram's width, so its x coordinates are the column
 percentages in `site.css` times five. Change both together.
 
 The landing page moves from the introduction and observation-view diagram to
-the four tasks and three findings, then blog and dataset links. The detailed benchmark overview belongs
+findings, then blog and dataset links. The detailed benchmark overview belongs
 in the article rather than a second introduction on the homepage.
 
 All article assets are served from this domain. The site does not embed or

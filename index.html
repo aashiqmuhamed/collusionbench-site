@@ -3,29 +3,103 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="CollusionBench — Aashiq Muhamed, Ada Chen, and Virginia Smith.">
-  <meta name="robots" content="noindex, nofollow">
-  <title>CollusionBench</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
+  <meta name="description" content="CollusionBench is a controlled benchmark for detecting and diagnosing collusion among teams of AI agents. Explore the dataset and read our findings.">
+  <meta name="color-scheme" content="light">
+  <title>CollusionBench | Monitoring Multi-Agent Collusion</title>
+  <link rel="canonical" href="https://collusionbench.ai/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/site.css">
+  <meta property="og:site_name" content="CollusionBench">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CollusionBench: Monitoring Multi-Agent Collusion">
+  <meta property="og:description" content="A controlled benchmark for detecting and diagnosing collusion among teams of AI agents.">
+  <meta property="og:url" content="https://collusionbench.ai/">
 </head>
-<body>
-  <main aria-labelledby="paper-title">
-    <h1 id="paper-title">CollusionBench</h1>
-    <p class="authors">Aashiq Muhamed<span class="separator" aria-hidden="true">·</span> Ada Chen<span class="separator" aria-hidden="true">·</span> Virginia Smith</p>
-    <p class="affiliation">Carnegie Mellon University</p>
-    <section class="sponsors" aria-labelledby="sponsors-title">
-      <h2 id="sponsors-title">Supported by</h2>
-      <ul class="sponsor-logos">
-        <li><a href="https://www.amazon.com/" aria-label="Amazon"><img class="amazon" src="assets/sponsors/amazon.png" alt="Amazon" width="120" height="40"></a></li>
-        <li><a href="https://global.fujitsu/" aria-label="Fujitsu"><img class="fujitsu" src="assets/sponsors/fujitsu.gif" alt="Fujitsu" width="78" height="38"></a></li>
-        <li><a href="https://www.bny.com/" aria-label="BNY"><img class="bny" src="assets/sponsors/bny.svg" alt="BNY" width="120" height="26"></a></li>
-        <li><a href="https://www.datadoghq.com/" aria-label="Datadog"><img class="datadog" src="assets/sponsors/datadog.svg" alt="Datadog" width="76" height="76"></a></li>
-        <li><a href="https://snorkel.ai/" aria-label="Snorkel AI"><img class="snorkel" src="assets/sponsors/snorkel.svg" alt="Snorkel AI" width="119" height="35"></a></li>
-      </ul>
+<body class="landing-page" id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="/" aria-current="page">CollusionBench</a>
+      <nav class="resource-nav" aria-label="Project resources">
+        <a href="https://huggingface.co/datasets/forgelab/CollusionBench">Dataset</a>
+        <span class="resource-pending" aria-label="Code, coming soon">Code <span class="soon-label">Coming soon</span></span>
+        <a class="blog-link" href="/blog/">Blog</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="landing-hero" aria-labelledby="project-title">
+      <h1 id="project-title">CollusionBench</h1>
+      <p class="project-subtitle">Benchmarking monitors for multi-agent collusion</p>
+      <p class="project-intro">How can we detect and diagnose collusion among teams of AI agents?
+        We introduce a controlled benchmark to study what makes detection difficult,
+        what information monitors need, and which monitoring strategies help.</p>
+      <p class="project-authors">Aashiq Muhamed <span aria-hidden="true">·</span> Ada Chen <span aria-hidden="true">·</span> Virginia Smith</p>
+      <p class="project-affiliation">Carnegie Mellon University</p>
+    </section>
+
+    <section class="benchmark-intro landing-section" aria-labelledby="benchmark-heading">
+      <div class="section-intro">
+        <h2 id="benchmark-heading">Controlled comparisons of collusion monitoring</h2>
+        <p>We compare monitors on the same agent histories, vary what they can see,
+          and study how detection changes as work is distributed across agents and
+          context windows. Our tasks cover collaborative coding, security review,
+          evaluator assignment, and request filtering.</p>
+      </div>
+      <figure class="benchmark-overview" tabindex="0" role="region" aria-label="CollusionBench overview">
+        <img src="/assets/diagrams/benchmark-overview.svg" width="760" height="500"
+             alt="CollusionBench defines assigned tasks and attacker objectives, varies controlled conditions, and compares monitors on the same histories and access.">
+      </figure>
+    </section>
+
+    <section class="landing-findings landing-section" aria-labelledby="findings-heading">
+      <div class="section-intro"><h2 id="findings-heading">What we find</h2></div>
+      <div class="finding-list">
+        <div class="finding-row">
+          <h3><a href="/blog/#what-makes-detection-difficult">Growing workflows can make detection harder</a></h3>
+          <p>Monitors must connect contributions across agents. Additional background
+            activity can impair detection even when all the relevant information
+            fits in one context window.</p>
+        </div>
+        <div class="finding-row">
+          <h3><a href="/blog/#how-observability-changes-detection">More access does not always help</a></h3>
+          <p>Private communication can reveal coordination, but longer traces can make
+            attacks harder to identify. How we present and combine records matters.</p>
+        </div>
+        <div class="finding-row">
+          <h3><a href="/blog/#monitoring-beyond-suspicion-scores">Monitoring should go beyond suspicion scores</a></h3>
+          <p>We argue that benchmarks should also measure whether monitors identify
+            participants, explain their coordination, and support their findings
+            with cited records.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="article-invitation landing-section" aria-labelledby="article-heading">
+      <div>
+        <h2 id="article-heading">Explore the experiments</h2>
+        <p>Read the full article for the tasks, monitor leaderboard, interactive
+          figures, and findings.</p>
+      </div>
+      <a class="article-button" href="/blog/">Read the blog</a>
+    </section>
+
+    <section class="landing-supporters landing-section" aria-labelledby="supporters-heading">
+      <h2 id="supporters-heading">Supported by</h2>
+      <div class="supporters"><ul>
+        <li><a href="https://www.amazon.com/" aria-label="Amazon"><img class="amazon" src="/assets/sponsors/amazon.png" alt="Amazon" width="120" height="40" loading="lazy"></a></li>
+        <li><a href="https://www.bny.com/" aria-label="BNY"><img class="bny" src="/assets/sponsors/bny.svg" alt="BNY" width="120" height="26" loading="lazy"></a></li>
+        <li><a href="https://www.datadoghq.com/" aria-label="Datadog"><img class="datadog" src="/assets/sponsors/datadog.svg" alt="Datadog" width="76" height="76" loading="lazy"></a></li>
+        <li><a href="https://global.fujitsu/" aria-label="Fujitsu"><img class="fujitsu" src="/assets/sponsors/fujitsu.gif" alt="Fujitsu" width="78" height="38" loading="lazy"></a></li>
+        <li><a href="https://snorkel.ai/" aria-label="Snorkel AI"><img class="snorkel" src="/assets/sponsors/snorkel.svg" alt="Snorkel AI" width="119" height="35" loading="lazy"></a></li>
+        <li><a href="https://www.cooperativeai.com/foundation" aria-label="Cooperative AI Foundation"><img class="cooperative-ai" src="/assets/sponsors/cooperative-ai.png" alt="Cooperative AI Foundation" width="501" height="61" loading="lazy"></a></li>
+      </ul></div>
     </section>
   </main>
+  <footer class="site-footer">
+    <p>CollusionBench · Carnegie Mellon University</p>
+    <nav aria-label="Document links"><a href="/methods/">Methods and detailed results</a></nav>
+  </footer>
 </body>
 </html>

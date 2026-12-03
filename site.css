@@ -1,0 +1,58 @@
+/* Shared project navigation and the landing page. The article keeps its layout. */
+.resource-nav { align-items: center; }
+.resource-pending { display: inline-flex; align-items: center; gap: .45rem; color: var(--muted); white-space: nowrap; }
+.soon-label { padding: .08rem .4rem; border: 1px solid var(--rule); border-radius: 4px; font-size: 14px; line-height: 1.6; }
+.resource-nav .blog-link { padding: .3rem .85rem; border: 1px solid var(--accent); border-radius: 5px; color: var(--accent); }
+.resource-nav .blog-link:hover, .resource-nav .blog-link[aria-current] { color: white; background: var(--accent); text-decoration: none; }
+.landing-page .site-header { background: var(--wash); }
+.landing-hero { padding: 4.8rem max(24px, calc((100% - 950px) / 2)) 4.2rem; text-align: center; background: var(--wash); border-bottom: 1px solid var(--rule); }
+.landing-hero h1 { max-width: none; font-size: clamp(3rem, 6.4vw, 4.7rem); font-weight: 600; letter-spacing: -.045em; line-height: 1.06; }
+.project-subtitle { margin: 1rem 0 1.5rem; font-size: clamp(1.2rem, 2.4vw, 1.65rem); line-height: 1.35; font-weight: 300; color: var(--accent); text-wrap: balance; }
+.project-intro { max-width: 740px; margin: 0 auto; font-size: 1.08rem; line-height: 1.65; text-wrap: pretty; }
+.project-authors { margin: 2rem 0 .3rem; font-size: 1rem; }
+.project-authors span { padding-inline: .5rem; color: var(--muted); }
+.project-affiliation { margin: 0; color: var(--muted); font-size: .94rem; }
+.landing-section { width: min(980px, calc(100% - 48px)); margin-inline: auto; }
+.section-intro { max-width: 780px; }
+.landing-page h2 { margin: 0 0 1rem; font-size: 1.75rem; font-weight: 400; line-height: 1.25; letter-spacing: -.025em; text-wrap: balance; }
+.section-intro p { margin: 0; font-size: 1.03rem; line-height: 1.7; }
+.benchmark-intro { padding-top: 3.8rem; }
+.benchmark-overview { max-width: 850px; margin: 2rem auto 0; overflow-x: auto; overscroll-behavior-x: contain; }
+.benchmark-overview img { display: block; width: 100%; min-width: 670px; height: auto; }
+.landing-findings { margin-top: 3.5rem; }
+.finding-list { border-top: 1px solid var(--rule); }
+.finding-row { display: grid; grid-template-columns: 1fr 1.45fr; gap: 3rem; padding: 1.65rem 0; border-bottom: 1px solid var(--rule); }
+.finding-row h3 { margin: 0; font-size: 1.2rem; font-weight: 600; line-height: 1.4; text-wrap: balance; }
+.finding-row h3 a { text-decoration: none; }
+.finding-row h3 a:hover { text-decoration: underline; }
+.finding-row p { margin: 0; line-height: 1.65; }
+.article-invitation { margin-top: 3.4rem; padding: 2rem 2.25rem; display: flex; align-items: center; justify-content: space-between; gap: 2rem; border-left: 3px solid var(--accent); background: var(--wash); }
+.article-invitation h2 { font-size: 1.5rem; margin-bottom: .65rem; }
+.article-invitation p { max-width: 620px; margin: 0; }
+.article-button { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; min-height: 48px; padding: .6rem 1.1rem; background: var(--accent); border: 1px solid var(--accent); color: white; border-radius: 5px; font-size: .95rem; font-weight: 600; text-decoration: none; }
+.article-button:hover { background: #34458f; color: white; }
+.landing-supporters { margin-top: 3.5rem; }
+.landing-supporters h2 { font-size: .9rem; color: var(--muted); letter-spacing: 0; }
+.landing-supporters .supporters { border: 0; padding: .3rem 0; }
+.landing-page .site-footer { margin-top: 3rem; }
+.landing-page .site-footer p { margin: 0; }
+@media (max-width: 700px) {
+  .site-header .header-inner { padding-block: .9rem; gap: .65rem; flex-wrap: wrap; }
+  .site-header .resource-nav { gap: 1rem; }
+  .landing-hero { padding-block: 3rem; }
+  .landing-section { width: calc(100% - 40px); }
+  .benchmark-intro { padding-top: 2.7rem; }
+  .finding-row { grid-template-columns: 1fr; gap: .65rem; padding-block: 1.35rem; }
+  .article-invitation { align-items: flex-start; flex-direction: column; gap: 1.2rem; padding: 1.5rem; }
+}
+@media (max-width: 460px) {
+  .site-header .header-inner { flex-direction: column; align-items: flex-start; }
+  .site-header .resource-nav { width: 100%; justify-content: space-between; font-size: .87rem; gap: .65rem; }
+  .resource-pending { gap: .3rem; }
+  .soon-label { padding-inline: .3rem; }
+  .landing-hero h1 { font-size: clamp(2.25rem, 11.5vw, 2.8rem); }
+  .project-authors { max-width: 290px; margin-inline: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}

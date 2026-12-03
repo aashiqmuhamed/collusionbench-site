@@ -1,9 +1,9 @@
 # CollusionBench website
 
-Minimal paper website for CollusionBench, by Aashiq Muhamed, Ada Chen, and
+Public website for CollusionBench, by Aashiq Muhamed, Ada Chen, and
 Virginia Smith, Carnegie Mellon University.
 
-This repository contains only the public website and sponsor logo assets.
+This repository contains the landing page, research blog, methods, and their assets.
 Sponsor information was supplied by the project authors. Logo provenance is
 recorded in [assets/sponsors/SOURCES.md](assets/sponsors/SOURCES.md).
 
@@ -13,9 +13,18 @@ GitHub Pages publishes the `main` branch from the repository root. This is a
 static HTML/CSS website with no installation or build step. Open `index.html`
 in a browser for a local preview.
 
-The intended primary domain is `collusionbench.ai`. The `.com` and `.org`
-domains will redirect to it. Domain activation depends on DNS configuration.
+The primary domain is [collusionbench.ai](https://collusionbench.ai/).
 
-The initial placeholder includes a `noindex` directive while the paper website
-is being prepared. Remove that directive when the full site is ready for search
-engines.
+## Pages
+
+- `/`: project introduction, dataset link, code-release status, and blog link.
+- `/blog/`: the full article, with interactive figures and sortable results.
+- `/methods/`: methods and detailed results.
+
+All article assets are served from this domain. The site does not embed or
+redirect through ChatGPT. Code is labeled **Coming soon** until its release.
+
+The article and methods are exported from the authoring workspace using
+`blogpost/export_project_site.py`. Update those source documents and run the
+exporter to refresh the published pages without changing the landing page.
+Run `python3 -m http.server 8000` from this directory to preview all routes.

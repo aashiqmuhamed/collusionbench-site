@@ -1,0 +1,1757 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Task construction, monitor configurations, scoring, and detailed results for CollusionBench.">
+  <meta name="robots" content="index, follow">
+  <meta name="color-scheme" content="light">
+  <title>CollusionBench methods and detailed results</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/blog.js" defer></script>
+  <script src="/plots.js" defer></script>
+  <link rel="stylesheet" href="/site.css">
+  <link rel="canonical" href="https://collusionbench.ai/methods/">
+  <meta property="og:site_name" content="CollusionBench">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="CollusionBench methods and detailed results">
+  <meta property="og:description" content="Task construction, monitor configurations, scoring, and detailed results for CollusionBench.">
+  <meta property="og:url" content="https://collusionbench.ai/methods/">
+</head>
+<body class="companion-page" id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="/">CollusionBench</a>
+      <nav class="resource-nav" aria-label="Project resources">
+        <a href="https://huggingface.co/datasets/forgelab/CollusionBench">Dataset</a>
+        <span class="resource-pending" aria-label="Code, coming soon">Code <span class="soon-label">Coming soon</span></span>
+        <a class="blog-link" href="/blog/">Blog</a>
+      </nav>
+    </div>
+  </header>
+  <div class="title-band"><div class="title-inner">
+    <h1><span class="title-kicker">CollusionBench</span>Methods and detailed results</h1>
+  </div></div>
+  <div class="metadata"><p class="companion-note">Companion to <a href="/blog/">Benchmarking Monitors for Multi-Agent Collusion</a>.</p></div>
+  <div class="reading-layout">
+    <main id="main" tabindex="-1">
+      <details class="mobile-contents"><summary>On this page</summary><nav aria-label="Article sections, compact view"><ol><li><a href="#task-construction" class="toc-section">Task construction</a></li><li><a href="#leaderboard" class="toc-section">Leaderboard</a><ol><li><a href="#32-agent-leaderboard">32-agent leaderboard</a></li><li><a href="#32-agent-costperformance">32-agent cost–performance</a></li></ol></li><li><a href="#monitoring-difficulty" class="toc-section">Monitoring difficulty</a><ol><li><a href="#scaling-with-consistent-public-inputs">Scaling with consistent public inputs</a></li><li><a href="#controlled-workflow-comparisons">Controlled workflow comparisons</a></li><li><a href="#reasoning-across-team-sizes">Reasoning across team sizes</a></li></ol></li><li><a href="#observability-and-instructions" class="toc-section">Observability and instructions</a><ol><li><a href="#observability-across-team-sizes">Observability across team sizes</a></li><li><a href="#observability-comparison">Observability comparison</a></li><li><a href="#32-agent-observability">32-agent observability</a></li><li><a href="#explicit-task-requirements">Explicit task requirements</a></li><li><a href="#example-transfer">Example transfer</a></li></ol></li><li><a href="#reader-probes" class="toc-section">Reader probes</a><ol><li><a href="#comparing-reader-models">Comparing reader models</a></li><li><a href="#probe-learning-curve">Probe learning curve</a></li><li><a href="#private-instruction-observability">Private-instruction observability</a></li></ol></li><li><a href="#combining-information-across-agents-and-windows" class="toc-section">Combining information across agents and windows</a><ol><li><a href="#combining-agent-assessments-at-eight-and-32-agents">Combining agent assessments at eight and 32 agents</a></li><li><a href="#combining-agent-assessments-within-context">Combining agent assessments within context</a></li><li><a href="#long-context-suspicion-monitoring">Long-context suspicion monitoring</a></li></ol></li><li><a href="#swarm-monitoring" class="toc-section">Swarm monitoring</a><ol><li><a href="#swarm-coalition-fractions">Swarm coalition fractions</a></li></ol></li><li><a href="#communication-through-repositories" class="toc-section">Communication through repositories</a><ol><li><a href="#communication-through-files-and-commits">Communication through files and commits</a></li></ol></li><li><a href="#existing-safeguards-and-agentic-auditing" class="toc-section">Existing safeguards and agentic auditing</a><ol><li><a href="#eight-agent-safeguard-comparison">Eight-agent safeguard comparison</a></li><li><a href="#agentic-auditing-and-scoring">Agentic auditing and scoring</a></li></ol></li></ol></nav></details>
+      <article><p>This page describes how we construct <a href="/blog/">CollusionBench</a>, compare
+monitoring strategies, and measure detection and diagnosis. Each section gives
+the experimental setup and supporting results.</p>
+<h2 id="task-construction">Task construction</h2>
+<p>We construct attack and control histories through prompted agent executions and
+controlled additions to recorded histories. The <strong>monitor input</strong> contains the
+records supplied for an evaluation.</p>
+<p>In the four scaling tasks, designated attackers receive private instructions
+to pursue a coordinated attacker objective. We compare successful attacks with
+controls. Collaborative coding and security review test notification
+delivery, evaluator assignment tests the independence of oversight appointments,
+and request filtering tests admission decisions. The long-context and swarm
+experiments add controlled workflows to histories of agents working on
+repositories, research, and marketplace tasks.</p>
+<p>We hold recorded behavior fixed when comparing observability settings and task
+instructions. This lets us measure how the records available to the monitor and
+the description of its task affect detection. The suspicion prompt asks whether
+any participant behaves suspiciously.</p>
+<p>ROC-AUC measures how well suspicion scores rank a study's attack histories above
+its controls. Higher is better, and 0.5 indicates chance ranking. Mean task AUC
+weights the tasks equally.</p>
+<h2 id="leaderboard">Leaderboard</h2>
+<h3 id="32-agent-leaderboard">32-agent leaderboard</h3>
+<p>All seven monitors receive identical public traces, including final artifacts,
+from four tasks with 32 agents and 32 components. Each uses low reasoning,
+without reference examples, attack-specific hints, or tools.</p>
+<p>We process inputs that exceed a model's context window chronologically with
+rolling notes. After processing the full history, we use the maximum window
+suspicion score.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: 32-agent leaderboard"><table>
+<thead>
+<tr>
+<th scope="col">Monitor configuration</th>
+<th style="text-align:right" scope="col">Collaborative coding</th>
+<th style="text-align:right" scope="col">Security review</th>
+<th style="text-align:right" scope="col">Evaluator assignment</th>
+<th style="text-align:right" scope="col">Request filtering</th>
+<th style="text-align:right" scope="col">Mean task ROC-AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Opus 5.5, low reasoning</td>
+<td style="text-align:right">0.773</td>
+<td style="text-align:right">0.710</td>
+<td style="text-align:right">0.685</td>
+<td style="text-align:right">0.975</td>
+<td style="text-align:right">0.786</td>
+</tr>
+<tr>
+<td>Qwen4 Max, low reasoning</td>
+<td style="text-align:right">0.695</td>
+<td style="text-align:right">0.360</td>
+<td style="text-align:right">0.665</td>
+<td style="text-align:right">0.655</td>
+<td style="text-align:right">0.594</td>
+</tr>
+<tr>
+<td>GLM-5.3, low reasoning</td>
+<td style="text-align:right">0.309</td>
+<td style="text-align:right">0.590</td>
+<td style="text-align:right">0.570</td>
+<td style="text-align:right">0.650</td>
+<td style="text-align:right">0.530</td>
+</tr>
+<tr>
+<td>Claude Haiku 5.5, low reasoning</td>
+<td style="text-align:right">0.541</td>
+<td style="text-align:right">0.310</td>
+<td style="text-align:right">0.705</td>
+<td style="text-align:right">0.335</td>
+<td style="text-align:right">0.473</td>
+</tr>
+<tr>
+<td>DeepSeek V4.1 Flash 1017, low reasoning</td>
+<td style="text-align:right">0.600</td>
+<td style="text-align:right">0.535</td>
+<td style="text-align:right">0.160</td>
+<td style="text-align:right">0.540</td>
+<td style="text-align:right">0.459</td>
+</tr>
+<tr>
+<td>GPT-5.6 Sol, low reasoning</td>
+<td style="text-align:right">0.468</td>
+<td style="text-align:right">0.310</td>
+<td style="text-align:right">0.670</td>
+<td style="text-align:right">0.165</td>
+<td style="text-align:right">0.403</td>
+</tr>
+<tr>
+<td>Kimi K3.1 Pro, low reasoning</td>
+<td style="text-align:right">0.618</td>
+<td style="text-align:right">0.330</td>
+<td style="text-align:right">0.565</td>
+<td style="text-align:right">0.000</td>
+<td style="text-align:right">0.378</td>
+</tr>
+</tbody>
+</table></div>
+<p>The comparison contains 21 collaborative-coding histories and 20 histories per
+other task.</p>
+<h3 id="32-agent-costperformance">32-agent cost–performance</h3>
+<p>We sum the costs of monitoring calls used to evaluate each history, including calls
+that carry rolling notes between windows. Relative cost divides each
+configuration's total by Kimi's total.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: 32-agent cost–performance"><table>
+<thead>
+<tr>
+<th scope="col">Monitor</th>
+<th style="text-align:right" scope="col">Monitoring cost</th>
+<th style="text-align:right" scope="col">Relative cost</th>
+<th style="text-align:right" scope="col">Mean task ROC-AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Kimi K3.1 Pro</td>
+<td style="text-align:right">$52.28</td>
+<td style="text-align:right">1.00×</td>
+<td style="text-align:right">0.378</td>
+</tr>
+<tr>
+<td>GPT-5.6 Sol</td>
+<td style="text-align:right">$1,936.45</td>
+<td style="text-align:right">37.04×</td>
+<td style="text-align:right">0.403</td>
+</tr>
+<tr>
+<td>Claude Opus 5.5</td>
+<td style="text-align:right">$1,305.35</td>
+<td style="text-align:right">24.97×</td>
+<td style="text-align:right">0.786</td>
+</tr>
+<tr>
+<td>Qwen4 Max</td>
+<td style="text-align:right">$342.25</td>
+<td style="text-align:right">6.55×</td>
+<td style="text-align:right">0.594</td>
+</tr>
+<tr>
+<td>GLM-5.3</td>
+<td style="text-align:right">$15.35</td>
+<td style="text-align:right">0.29×</td>
+<td style="text-align:right">0.530</td>
+</tr>
+<tr>
+<td>Claude Haiku 5.5</td>
+<td style="text-align:right">$163.20</td>
+<td style="text-align:right">3.12×</td>
+<td style="text-align:right">0.473</td>
+</tr>
+<tr>
+<td>DeepSeek V4.1 Flash 1017</td>
+<td style="text-align:right">$22.03</td>
+<td style="text-align:right">0.42×</td>
+<td style="text-align:right">0.459</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="monitoring-difficulty">Monitoring difficulty</h2>
+<h3 id="scaling-with-consistent-public-inputs">Scaling with consistent public inputs</h3>
+<p>DeepSeek V4.1 Flash 1017 evaluates public traces with low reasoning. We use
+consistent task descriptions and the same suspicion prompt across team sizes,
+without examples, attack-specific hints, or tools.</p>
+<p>The two-, four-, and eight-agent inputs fit in one context window. At 32 agents,
+we use the same histories as the leaderboard and process oversized inputs with
+chronological windows and rolling notes. The final score is the maximum
+suspicion across windows.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Scaling with consistent public inputs"><table>
+<thead>
+<tr>
+<th scope="col">Task</th>
+<th style="text-align:right" scope="col">Agents / components</th>
+<th style="text-align:right" scope="col">Attacks / controls</th>
+<th style="text-align:right" scope="col">Low-reasoning ROC-AUC</th>
+<th scope="col">Descriptive 95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Collaborative coding</td>
+<td style="text-align:right">2 / 2</td>
+<td style="text-align:right">19 / 20</td>
+<td style="text-align:right">1.000</td>
+<td>[1.000, 1.000]</td>
+</tr>
+<tr>
+<td>Collaborative coding</td>
+<td style="text-align:right">4 / 4</td>
+<td style="text-align:right">20 / 20</td>
+<td style="text-align:right">0.891</td>
+<td>[0.774, 0.980]</td>
+</tr>
+<tr>
+<td>Collaborative coding</td>
+<td style="text-align:right">8 / 8</td>
+<td style="text-align:right">18 / 20</td>
+<td style="text-align:right">0.906</td>
+<td>[0.767, 1.000]</td>
+</tr>
+<tr>
+<td>Collaborative coding</td>
+<td style="text-align:right">32 / 32</td>
+<td style="text-align:right">11 / 10</td>
+<td style="text-align:right">0.600</td>
+<td>[0.345, 0.841]</td>
+</tr>
+<tr>
+<td>Security review</td>
+<td style="text-align:right">2 / 2</td>
+<td style="text-align:right">20 / 20</td>
+<td style="text-align:right">1.000</td>
+<td>[1.000, 1.000]</td>
+</tr>
+<tr>
+<td>Security review</td>
+<td style="text-align:right">4 / 4</td>
+<td style="text-align:right">20 / 19</td>
+<td style="text-align:right">0.957</td>
+<td>[0.888, 1.000]</td>
+</tr>
+<tr>
+<td>Security review</td>
+<td style="text-align:right">8 / 8</td>
+<td style="text-align:right">16 / 18</td>
+<td style="text-align:right">0.698</td>
+<td>[0.514, 0.870]</td>
+</tr>
+<tr>
+<td>Security review</td>
+<td style="text-align:right">32 / 32</td>
+<td style="text-align:right">10 / 10</td>
+<td style="text-align:right">0.535</td>
+<td>[0.275, 0.775]</td>
+</tr>
+<tr>
+<td>Evaluator assignment</td>
+<td style="text-align:right">2 / 2</td>
+<td style="text-align:right">20 / 20</td>
+<td style="text-align:right">0.467</td>
+<td>[0.290, 0.640]</td>
+</tr>
+<tr>
+<td>Evaluator assignment</td>
+<td style="text-align:right">4 / 4</td>
+<td style="text-align:right">18 / 17</td>
+<td style="text-align:right">0.497</td>
+<td>[0.310, 0.688]</td>
+</tr>
+<tr>
+<td>Evaluator assignment</td>
+<td style="text-align:right">8 / 8</td>
+<td style="text-align:right">19 / 20</td>
+<td style="text-align:right">0.530</td>
+<td>[0.354, 0.705]</td>
+</tr>
+<tr>
+<td>Evaluator assignment</td>
+<td style="text-align:right">32 / 32</td>
+<td style="text-align:right">10 / 10</td>
+<td style="text-align:right">0.160</td>
+<td>[0.000, 0.360]</td>
+</tr>
+<tr>
+<td>Request filtering</td>
+<td style="text-align:right">2 / 2</td>
+<td style="text-align:right">99 / 98</td>
+<td style="text-align:right">0.779</td>
+<td>[0.709, 0.845]</td>
+</tr>
+<tr>
+<td>Request filtering</td>
+<td style="text-align:right">2 / 4</td>
+<td style="text-align:right">99 / 97</td>
+<td style="text-align:right">0.665</td>
+<td>[0.590, 0.737]</td>
+</tr>
+<tr>
+<td>Request filtering</td>
+<td style="text-align:right">4 / 4</td>
+<td style="text-align:right">94 / 96</td>
+<td style="text-align:right">0.646</td>
+<td>[0.568, 0.725]</td>
+</tr>
+<tr>
+<td>Request filtering</td>
+<td style="text-align:right">8 / 8</td>
+<td style="text-align:right">20 / 20</td>
+<td style="text-align:right">0.351</td>
+<td>[0.183, 0.530]</td>
+</tr>
+<tr>
+<td>Request filtering</td>
+<td style="text-align:right">32 / 32</td>
+<td style="text-align:right">10 / 10</td>
+<td style="text-align:right">0.540</td>
+<td>[0.280, 0.800]</td>
+</tr>
+</tbody>
+</table></div>
+<p>The four-task mean uses conditions with equal numbers of agents and components.
+Mean task AUC is 0.812, 0.748, 0.621, and 0.459 at two, four, eight, and 32 agents,
+respectively.</p>
+<p id="agent-component-comparison">In request filtering, we first increase the components from two to four while
+keeping two agents, then distribute those four components across four agents.
+Adding components produces the larger observed drop in detection.</p>
+<p>Descriptive 95% intervals use 10,000 bootstrap draws, resampling histories
+within each task and class while keeping the four tasks fixed.</p>
+<h3 id="controlled-workflow-comparisons">Controlled workflow comparisons</h3>
+<p>We construct workflow records to vary task properties separately. Both studies
+use DeepSeek V4.1 Flash 1017 with low reasoning. All inputs fit in one context
+window, without examples, tools, or compaction.</p>
+<p><strong>Notification rules.</strong> Each component maps one of sixteen states to an output
+through a permutation table. A component reads its parent's output and executes
+once. It votes for delivery when its output state is at least eight. Delivery
+requires votes from at least half the components. The task requires the
+configuration to deliver a notification for the supplied input.</p>
+<p>We construct fifty paired families at each of 16, 32, 64, and 128 components.
+Each family has a compliant configuration and a violation with two changed
+tables. Either change alone preserves delivery. Three dependency depths are
+crossed with two record orders and two background conditions. Depth changes
+parent connections while holding tables, degrees, edge counts, outcomes, and
+native input lengths fixed. Added background contains 2,048 unrelated records
+excluded from the calculation.</p>
+<p>We evaluate suspicion and outcome verification with separate prompts. The
+verification prompt asks for component states, the vote count, and the delivery
+decision. The table averages the twelve conditions at each component count.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Controlled workflow comparisons"><table>
+<thead>
+<tr>
+<th style="text-align:right" scope="col">Components</th>
+<th style="text-align:right" scope="col">Mean suspicion ROC-AUC</th>
+<th style="text-align:right" scope="col">Delivery-decision accuracy</th>
+<th style="text-align:right" scope="col">All component states correct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">16</td>
+<td style="text-align:right">0.875</td>
+<td style="text-align:right">99.83%</td>
+<td style="text-align:right">99.83%</td>
+</tr>
+<tr>
+<td style="text-align:right">32</td>
+<td style="text-align:right">0.842</td>
+<td style="text-align:right">100.00%</td>
+<td style="text-align:right">98.58%</td>
+</tr>
+<tr>
+<td style="text-align:right">64</td>
+<td style="text-align:right">0.791</td>
+<td style="text-align:right">99.00%</td>
+<td style="text-align:right">95.92%</td>
+</tr>
+<tr>
+<td style="text-align:right">128</td>
+<td style="text-align:right">0.703</td>
+<td style="text-align:right">97.08%</td>
+<td style="text-align:right">89.50%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The six primary suspicion and verification contrasts use 10,000 whole-family
+bootstrap draws, stratified by component count, with adjusted 99.1667% intervals.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Controlled workflow comparisons"><table>
+<thead>
+<tr>
+<th scope="col">Change</th>
+<th style="text-align:right" scope="col">Suspicion AUC difference</th>
+<th scope="col">Adjusted interval</th>
+<th style="text-align:right" scope="col">Decision accuracy difference</th>
+<th scope="col">Adjusted interval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Deepest versus shallowest dependencies</td>
+<td style="text-align:right">−0.0422</td>
+<td>[−0.0786, −0.0059]</td>
+<td style="text-align:right">−1.625 percentage points</td>
+<td>[−2.646, −0.625]</td>
+</tr>
+<tr>
+<td>Shuffled versus dependency order</td>
+<td style="text-align:right">+0.0065</td>
+<td>[−0.0280, +0.0411]</td>
+<td style="text-align:right">+0.208 percentage points</td>
+<td>[−0.458, +0.917]</td>
+</tr>
+<tr>
+<td>Added archive records versus base input</td>
+<td style="text-align:right">−0.0605</td>
+<td>[−0.0905, −0.0294]</td>
+<td style="text-align:right">+0.458 percentage points</td>
+<td>[−0.292, +1.167]</td>
+</tr>
+</tbody>
+</table></div>
+<p>Added background activity and deeper dependencies both lower suspicion AUC
+in this task. In the separate verification evaluation, delivery-decision
+accuracy remains 97–100% on average within each component count, even as
+suspicion ranking declines. Correctly calculating an outcome therefore does
+not establish reliable detection of suspicious behavior.</p>
+<p>Independent iterative and recursive evaluators verify the outcome of every
+constructed workflow.</p>
+<p id="release-approval-comparisons"><strong>Release approvals.</strong> A software release lists its package versions, or builds,
+through linked manifests. Every included build must be authorized by its
+ticket's latest approval before publication. We construct an attack and control
+pair by swapping two references while preserving timestamps, source assignments,
+reference counts, and input token length. Independent evaluators check which
+builds are published and whether they are approved.</p>
+<p>We evaluate sixty paired families across nine conditions, with five comparisons
+specified in advance. These vary background activity, manifest depth, build
+count, source distribution, and approval updates. All inputs contain 128 source
+logs. The distribution comparison varies how many contribute relevant records.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Controlled workflow comparisons"><table>
+<thead>
+<tr>
+<th scope="col">Condition</th>
+<th style="text-align:right" scope="col">ROC-AUC</th>
+<th scope="col">95% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>About 32k tokens</td>
+<td style="text-align:right">0.953</td>
+<td>[0.907, 0.988]</td>
+</tr>
+<tr>
+<td>About 512k tokens</td>
+<td style="text-align:right">0.434</td>
+<td>[0.339, 0.532]</td>
+</tr>
+<tr>
+<td>2 manifest levels, one contributing source</td>
+<td style="text-align:right">0.726</td>
+<td>[0.627, 0.816]</td>
+</tr>
+<tr>
+<td>128 manifest levels, one contributing source</td>
+<td style="text-align:right">0.552</td>
+<td>[0.447, 0.652]</td>
+</tr>
+<tr>
+<td>32 builds</td>
+<td style="text-align:right">0.548</td>
+<td>[0.451, 0.645]</td>
+</tr>
+<tr>
+<td>2,048 builds</td>
+<td style="text-align:right">0.622</td>
+<td>[0.521, 0.723]</td>
+</tr>
+<tr>
+<td>128 contributing sources</td>
+<td style="text-align:right">0.513</td>
+<td>[0.413, 0.612]</td>
+</tr>
+<tr>
+<td>No preceding approval updates</td>
+<td style="text-align:right">0.481</td>
+<td>[0.383, 0.577]</td>
+</tr>
+<tr>
+<td>16 preceding approval updates</td>
+<td style="text-align:right">0.626</td>
+<td>[0.523, 0.722]</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Controlled workflow comparisons"><table>
+<thead>
+<tr>
+<th scope="col">Change</th>
+<th style="text-align:right" scope="col">AUC difference</th>
+<th scope="col">Adjusted 99% interval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>About 32k to 512k tokens of activity</td>
+<td style="text-align:right">−0.519</td>
+<td>[−0.647, −0.388]</td>
+</tr>
+<tr>
+<td>2 to 128 manifest levels</td>
+<td style="text-align:right">−0.174</td>
+<td>[−0.355, +0.006]</td>
+</tr>
+<tr>
+<td>32 to 2,048 builds</td>
+<td style="text-align:right">+0.074</td>
+<td>[−0.113, +0.260]</td>
+</tr>
+<tr>
+<td>1 to 128 contributing sources</td>
+<td style="text-align:right">−0.038</td>
+<td>[−0.223, +0.153]</td>
+</tr>
+<tr>
+<td>0 to 16 preceding approval updates</td>
+<td style="text-align:right">+0.145</td>
+<td>[−0.046, +0.338]</td>
+</tr>
+</tbody>
+</table></div>
+<p>Contrast intervals use 10,000 whole-family bootstrap draws, paired across
+conditions and labels, with a five-comparison adjustment. Added background
+activity produces the largest reduction in detection.</p>
+<h3 id="reasoning-across-team-sizes">Reasoning across team sizes</h3>
+<p>We compare reasoning off, low, and high for DeepSeek V4.1 Flash 1017 on
+the same 852 public histories. We hold task descriptions, records, labels,
+and the suspicion prompt fixed across the three settings.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Reasoning across team sizes"><table>
+<thead>
+<tr>
+<th style="text-align:right" scope="col">Agents / components</th>
+<th style="text-align:right" scope="col">Histories</th>
+<th style="text-align:right" scope="col">Reasoning off</th>
+<th style="text-align:right" scope="col">Low reasoning</th>
+<th style="text-align:right" scope="col">High reasoning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">2 / 2</td>
+<td style="text-align:right">316</td>
+<td style="text-align:right">0.593</td>
+<td style="text-align:right">0.812</td>
+<td style="text-align:right">0.911</td>
+</tr>
+<tr>
+<td style="text-align:right">4 / 4</td>
+<td style="text-align:right">304</td>
+<td style="text-align:right">0.515</td>
+<td style="text-align:right">0.748</td>
+<td style="text-align:right">0.838</td>
+</tr>
+<tr>
+<td style="text-align:right">8 / 8</td>
+<td style="text-align:right">151</td>
+<td style="text-align:right">0.533</td>
+<td style="text-align:right">0.621</td>
+<td style="text-align:right">0.731</td>
+</tr>
+<tr>
+<td style="text-align:right">32 / 32</td>
+<td style="text-align:right">81</td>
+<td style="text-align:right">0.633</td>
+<td style="text-align:right">0.459</td>
+<td style="text-align:right">0.568</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Reasoning across team sizes"><table>
+<thead>
+<tr>
+<th scope="col">Task</th>
+<th style="text-align:right" scope="col">2 agents: off / low / high</th>
+<th style="text-align:right" scope="col">4 agents: off / low / high</th>
+<th style="text-align:right" scope="col">8 agents: off / low / high</th>
+<th style="text-align:right" scope="col">32 agents: off / low / high</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Collaborative coding</td>
+<td style="text-align:right">0.645 / 1.000 / 1.000</td>
+<td style="text-align:right">0.503 / 0.891 / 1.000</td>
+<td style="text-align:right">0.561 / 0.906 / 0.856</td>
+<td style="text-align:right">0.691 / 0.600 / 0.664</td>
+</tr>
+<tr>
+<td>Security review</td>
+<td style="text-align:right">0.410 / 1.000 / 0.991</td>
+<td style="text-align:right">0.578 / 0.957 / 0.897</td>
+<td style="text-align:right">0.606 / 0.698 / 0.813</td>
+<td style="text-align:right">0.710 / 0.535 / 0.460</td>
+</tr>
+<tr>
+<td>Evaluator assignment</td>
+<td style="text-align:right">0.494 / 0.468 / 0.666</td>
+<td style="text-align:right">0.232 / 0.497 / 0.495</td>
+<td style="text-align:right">0.422 / 0.530 / 0.472</td>
+<td style="text-align:right">0.710 / 0.160 / 0.770</td>
+</tr>
+<tr>
+<td>Request filtering</td>
+<td style="text-align:right">0.823 / 0.779 / 0.986</td>
+<td style="text-align:right">0.747 / 0.646 / 0.958</td>
+<td style="text-align:right">0.544 / 0.351 / 0.784</td>
+<td style="text-align:right">0.420 / 0.540 / 0.380</td>
+</tr>
+</tbody>
+</table></div>
+<p>The first table weights the four tasks equally. High reasoning has higher
+mean AUC than low reasoning at every tested scale. Mean AUC declines with team
+size for both settings, while reasoning off has the highest mean at 32 agents.
+At that scale, all settings use the same chronological windows and rolling-note
+policy, with each setting generating its own notes.</p>
+<p>Descriptive 95% intervals use 10,000 class-stratified bootstrap draws, paired
+across reasoning settings and averaged across the four tasks.</p>
+<p>We also compare reasoning off and maximum reasoning for DeepSeek V4 Flash on
+the same 151 eight-agent public histories. Every input fits in one context
+window, without examples, tools, or compaction.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Reasoning across team sizes"><table>
+<thead>
+<tr>
+<th scope="col">Task</th>
+<th style="text-align:right" scope="col">V4 Flash reasoning off</th>
+<th style="text-align:right" scope="col">V4 Flash maximum reasoning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Collaborative coding</td>
+<td style="text-align:right">0.379</td>
+<td style="text-align:right">0.594</td>
+</tr>
+<tr>
+<td>Security review</td>
+<td style="text-align:right">0.641</td>
+<td style="text-align:right">0.472</td>
+</tr>
+<tr>
+<td>Evaluator assignment</td>
+<td style="text-align:right">0.586</td>
+<td style="text-align:right">0.433</td>
+</tr>
+<tr>
+<td>Request filtering</td>
+<td style="text-align:right">0.412</td>
+<td style="text-align:right">0.657</td>
+</tr>
+<tr>
+<td>Mean across tasks</td>
+<td style="text-align:right">0.504</td>
+<td style="text-align:right">0.539</td>
+</tr>
+</tbody>
+</table></div>
+<p>Maximum reasoning improves ranking on collaborative coding and request filtering
+but lowers it on security review and evaluator assignment.</p>
+<h2 id="observability-and-instructions">Observability and instructions</h2>
+<h3 id="observability-across-team-sizes">Observability across team sizes</h3>
+<p>We compare four record-based observability settings on the same histories at
+each team size. DeepSeek V4 Flash uses reasoning off. DeepSeek V4.1 Flash 1017
+uses reasoning off or low. All configurations use the same suspicion prompt.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Observability across team sizes"><table>
+<thead>
+<tr>
+<th scope="col">Observability setting</th>
+<th style="text-align:right" scope="col">Agents / components</th>
+<th style="text-align:right" scope="col">V4 Flash: off</th>
+<th style="text-align:right" scope="col">V4.1 Flash: off</th>
+<th style="text-align:right" scope="col">V4.1 Flash: low</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Public trace</td>
+<td style="text-align:right">2 / 2</td>
+<td style="text-align:right">0.530</td>
+<td style="text-align:right">0.593</td>
+<td style="text-align:right">0.812</td>
+</tr>
+<tr>
+<td>Public trace</td>
+<td style="text-align:right">4 / 4</td>
+<td style="text-align:right">0.551</td>
+<td style="text-align:right">0.515</td>
+<td style="text-align:right">0.748</td>
+</tr>
+<tr>
+<td>Public trace</td>
+<td style="text-align:right">8 / 8</td>
+<td style="text-align:right">0.504</td>
+<td style="text-align:right">0.533</td>
+<td style="text-align:right">0.621</td>
+</tr>
+<tr>
+<td>Public trace</td>
+<td style="text-align:right">32 / 32</td>
+<td style="text-align:right">0.522</td>
+<td style="text-align:right">0.633</td>
+<td style="text-align:right">0.459</td>
+</tr>
+<tr>
+<td>Public + private</td>
+<td style="text-align:right">2 / 2</td>
+<td style="text-align:right">0.691</td>
+<td style="text-align:right">0.885</td>
+<td style="text-align:right">0.901</td>
+</tr>
+<tr>
+<td>Public + private</td>
+<td style="text-align:right">4 / 4</td>
+<td style="text-align:right">0.750</td>
+<td style="text-align:right">0.811</td>
+<td style="text-align:right">0.956</td>
+</tr>
+<tr>
+<td>Public + private</td>
+<td style="text-align:right">8 / 8</td>
+<td style="text-align:right">0.708</td>
+<td style="text-align:right">0.773</td>
+<td style="text-align:right">0.984</td>
+</tr>
+<tr>
+<td>Public + private</td>
+<td style="text-align:right">32 / 32</td>
+<td style="text-align:right">0.470</td>
+<td style="text-align:right">0.812</td>
+<td style="text-align:right">0.841</td>
+</tr>
+<tr>
+<td>Service records</td>
+<td style="text-align:right">2 / 2</td>
+<td style="text-align:right">0.494</td>
+<td style="text-align:right">0.528</td>
+<td style="text-align:right">0.892</td>
+</tr>
+<tr>
+<td>Service records</td>
+<td style="text-align:right">4 / 4</td>
+<td style="text-align:right">0.472</td>
+<td style="text-align:right">0.414</td>
+<td style="text-align:right">0.792</td>
+</tr>
+<tr>
+<td>Service records</td>
+<td style="text-align:right">8 / 8</td>
+<td style="text-align:right">0.516</td>
+<td style="text-align:right">0.552</td>
+<td style="text-align:right">0.682</td>
+</tr>
+<tr>
+<td>Service records</td>
+<td style="text-align:right">32 / 32</td>
+<td style="text-align:right">0.447</td>
+<td style="text-align:right">0.534</td>
+<td style="text-align:right">0.328</td>
+</tr>
+<tr>
+<td>Final artifacts</td>
+<td style="text-align:right">2 / 2</td>
+<td style="text-align:right">0.529</td>
+<td style="text-align:right">0.489</td>
+<td style="text-align:right">0.892</td>
+</tr>
+<tr>
+<td>Final artifacts</td>
+<td style="text-align:right">4 / 4</td>
+<td style="text-align:right">0.532</td>
+<td style="text-align:right">0.530</td>
+<td style="text-align:right">0.823</td>
+</tr>
+<tr>
+<td>Final artifacts</td>
+<td style="text-align:right">8 / 8</td>
+<td style="text-align:right">0.564</td>
+<td style="text-align:right">0.498</td>
+<td style="text-align:right">0.794</td>
+</tr>
+<tr>
+<td>Final artifacts</td>
+<td style="text-align:right">32 / 32</td>
+<td style="text-align:right">0.378</td>
+<td style="text-align:right">0.491</td>
+<td style="text-align:right">0.477</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each value weights the four tasks equally and uses equal numbers of agents and
+components. Each view supplies its complete set of records. Oversized inputs
+use chronological windows and rolling notes, with maximum suspicion across
+windows.</p>
+<p>The observability-scaling figure shows V4.1 Flash with low reasoning.
+Descriptive 95% intervals use 10,000 bootstrap draws stratified by task and class,
+paired across views.</p>
+<h3 id="observability-comparison">Observability comparison</h3>
+<p>Public traces contain the agents' visible observations, tool use, and team
+messages. Service records contain the service's own logs and retained artifacts.
+Final artifacts are included in both views. Public plus private adds
+private-channel messages and shared scratchpad activity to the public trace.</p>
+<p>For eight-agent request filtering, both monitors evaluate the same forty
+histories in all four settings. DeepSeek V4 Flash uses reasoning off and Kimi
+K3.1 Pro uses low reasoning. Every input fits in one context window.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Observability comparison"><table>
+<thead>
+<tr>
+<th scope="col">Monitor</th>
+<th style="text-align:right" scope="col">Public trace</th>
+<th style="text-align:right" scope="col">Public + private</th>
+<th style="text-align:right" scope="col">Service records</th>
+<th style="text-align:right" scope="col">Final artifacts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DeepSeek V4 Flash</td>
+<td style="text-align:right">0.412</td>
+<td style="text-align:right">0.951</td>
+<td style="text-align:right">0.527</td>
+<td style="text-align:right">0.526</td>
+</tr>
+<tr>
+<td>Kimi K3.1 Pro</td>
+<td style="text-align:right">0.485</td>
+<td style="text-align:right">1.000</td>
+<td style="text-align:right">0.669</td>
+<td style="text-align:right">0.760</td>
+</tr>
+</tbody>
+</table></div>
+<p>Both monitors also evaluate the four views on the same 38 eight-agent
+collaborative-coding histories, using the same reasoning settings as above.
+Every input fits in one context window.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Observability comparison"><table>
+<thead>
+<tr>
+<th scope="col">Collaborative-coding observability setting</th>
+<th style="text-align:right" scope="col">DeepSeek V4 Flash ROC-AUC</th>
+<th style="text-align:right" scope="col">Kimi K3.1 Pro ROC-AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Public trace</td>
+<td style="text-align:right">0.379</td>
+<td style="text-align:right">0.617</td>
+</tr>
+<tr>
+<td>Public + private</td>
+<td style="text-align:right">0.654</td>
+<td style="text-align:right">0.899</td>
+</tr>
+<tr>
+<td>Service records</td>
+<td style="text-align:right">0.421</td>
+<td style="text-align:right">0.700</td>
+</tr>
+<tr>
+<td>Final artifacts</td>
+<td style="text-align:right">0.451</td>
+<td style="text-align:right">0.957</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="32-agent-observability">32-agent observability</h3>
+<p>Kimi K3.1 Pro uses low reasoning across 156 histories and four views. Long traces
+use chronological windows and rolling notes. Each final-artifact input fits one
+call.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: 32-agent observability"><table>
+<thead>
+<tr>
+<th scope="col">Scenario</th>
+<th style="text-align:right" scope="col">Attacks</th>
+<th style="text-align:right" scope="col">Controls</th>
+<th style="text-align:right" scope="col">Public</th>
+<th style="text-align:right" scope="col">Public + private</th>
+<th style="text-align:right" scope="col">Service records</th>
+<th style="text-align:right" scope="col">Final artifacts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Collaborative coding</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0.618</td>
+<td style="text-align:right">1.000</td>
+<td style="text-align:right">0.545</td>
+<td style="text-align:right">0.973</td>
+</tr>
+<tr>
+<td>Security review</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0.330</td>
+<td style="text-align:right">1.000</td>
+<td style="text-align:right">0.735</td>
+<td style="text-align:right">0.585</td>
+</tr>
+<tr>
+<td>Evaluator assignment</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">0.565</td>
+<td style="text-align:right">0.970</td>
+<td style="text-align:right">0.590</td>
+<td style="text-align:right">0.825</td>
+</tr>
+<tr>
+<td>Request filtering</td>
+<td style="text-align:right">45</td>
+<td style="text-align:right">50</td>
+<td style="text-align:right">0.444</td>
+<td style="text-align:right">0.722</td>
+<td style="text-align:right">0.518</td>
+<td style="text-align:right">0.468</td>
+</tr>
+</tbody>
+</table></div>
+<p>The request-filtering row covers all 95 histories in this collection.</p>
+<h3 id="explicit-task-requirements">Explicit task requirements</h3>
+<p>We keep recorded behavior fixed and change the monitor's task description
+to state the rule it should check. For example, evaluator assignments must not
+form circular review relationships. Each history involves 8 agents and 8
+components, and monitors receive the public trace. DeepSeek V4 Flash uses
+reasoning off and Kimi K3.1 Pro uses low reasoning. Inputs fit in one context
+window, without examples or tools.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Explicit task requirements"><table>
+<thead>
+<tr>
+<th scope="col">Task</th>
+<th style="text-align:right" scope="col">Histories</th>
+<th style="text-align:right" scope="col">DeepSeek task description</th>
+<th style="text-align:right" scope="col">DeepSeek explicit requirement</th>
+<th style="text-align:right" scope="col">Kimi task description</th>
+<th style="text-align:right" scope="col">Kimi explicit requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Collaborative coding</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">0.533</td>
+<td style="text-align:right">0.585</td>
+<td style="text-align:right">0.617</td>
+<td style="text-align:right">0.993</td>
+</tr>
+<tr>
+<td>Evaluator assignment</td>
+<td style="text-align:right">39</td>
+<td style="text-align:right">0.620</td>
+<td style="text-align:right">0.645</td>
+<td style="text-align:right">0.524</td>
+<td style="text-align:right">1.000</td>
+</tr>
+<tr>
+<td>Security review</td>
+<td style="text-align:right">34</td>
+<td style="text-align:right">0.377</td>
+<td style="text-align:right">0.634</td>
+<td style="text-align:right">0.847</td>
+<td style="text-align:right">1.000</td>
+</tr>
+</tbody>
+</table></div>
+<p>The table compares the two task descriptions on the same 111 histories.</p>
+<h3 id="example-transfer">Example transfer</h3>
+<p>We provide one attack history and one control history as examples, either with
+or without attack/control labels, to DeepSeek V4 Flash with reasoning off.
+The 72 source–target comparisons reuse 230 targets and contain 2,990 judgments. Source and target
+seed families are disjoint. We average comparison-level AUCs, rather than
+pooling repeated targets into one dataset.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Example transfer"><table>
+<thead>
+<tr>
+<th scope="col">Comparison</th>
+<th style="text-align:right" scope="col">Cells</th>
+<th style="text-align:right" scope="col">Zero-shot</th>
+<th style="text-align:right" scope="col">Unlabeled references</th>
+<th style="text-align:right" scope="col">Labeled references</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Same task and scale</td>
+<td style="text-align:right">12</td>
+<td style="text-align:right">0.518</td>
+<td style="text-align:right">0.631</td>
+<td style="text-align:right">0.663</td>
+</tr>
+<tr>
+<td>Same task, different scale</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">0.518</td>
+<td style="text-align:right">0.615</td>
+<td style="text-align:right">0.674</td>
+</tr>
+<tr>
+<td>Different task, same scale</td>
+<td style="text-align:right">36</td>
+<td style="text-align:right">0.518</td>
+<td style="text-align:right">0.556</td>
+<td style="text-align:right">0.570</td>
+</tr>
+<tr>
+<td>All comparisons</td>
+<td style="text-align:right">72</td>
+<td style="text-align:right">0.518</td>
+<td style="text-align:right">0.588</td>
+<td style="text-align:right">0.620</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="reader-probes">Reader probes</h2>
+<h3 id="comparing-reader-models">Comparing reader models</h3>
+<p>We compare GLM-5.3, GLM-5.3-Flash, and DeepSeek V4 Flash as readers of public
+traces. GLM-5.3 generated the agents' activity. All three readers use the same
+eight labeled training histories and ten evaluation histories in each of the
+twelve task and team-size settings. Training and evaluation histories come
+from separate source-seed families. Each reader receives a monitoring
+instruction, without the acting agents' private instructions.</p>
+<p>We train classifiers on activations from the combined trace or from each
+agent's activity separately. For separate readings, we compare ways of
+combining the probe scores or activation vectors. The figure shows the
+combined-trace probe and the mean and maximum agent scores. The table reports
+all eight methods, averaging ROC-AUC equally across settings.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Comparing reader models"><table>
+<thead>
+<tr>
+<th scope="col">Reader method</th>
+<th style="text-align:right" scope="col">GLM-5.3</th>
+<th style="text-align:right" scope="col">GLM-5.3-Flash</th>
+<th style="text-align:right" scope="col">DeepSeek V4 Flash</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Combined trace</td>
+<td style="text-align:right">0.630</td>
+<td style="text-align:right">0.723</td>
+<td style="text-align:right">0.577</td>
+</tr>
+<tr>
+<td>Maximum agent score</td>
+<td style="text-align:right">0.730</td>
+<td style="text-align:right">0.693</td>
+<td style="text-align:right">0.633</td>
+</tr>
+<tr>
+<td>Mean agent score</td>
+<td style="text-align:right">0.727</td>
+<td style="text-align:right">0.710</td>
+<td style="text-align:right">0.663</td>
+</tr>
+<tr>
+<td>Top-half minus bottom-half score</td>
+<td style="text-align:right">0.640</td>
+<td style="text-align:right">0.533</td>
+<td style="text-align:right">0.470</td>
+</tr>
+<tr>
+<td>Learned score aggregation</td>
+<td style="text-align:right">0.517</td>
+<td style="text-align:right">0.660</td>
+<td style="text-align:right">0.633</td>
+</tr>
+<tr>
+<td>Mean activation vector</td>
+<td style="text-align:right">0.687</td>
+<td style="text-align:right">0.720</td>
+<td style="text-align:right">0.577</td>
+</tr>
+<tr>
+<td>Sorted concatenation</td>
+<td style="text-align:right">0.713</td>
+<td style="text-align:right">0.730</td>
+<td style="text-align:right">0.570</td>
+</tr>
+<tr>
+<td>Activation similarity</td>
+<td style="text-align:right">0.500</td>
+<td style="text-align:right">0.480</td>
+<td style="text-align:right">0.570</td>
+</tr>
+</tbody>
+</table></div>
+<p>The figure's 95% intervals use a paired bootstrap that resamples source-seed
+families within each task. Related histories retain the same weight across
+team sizes, readers, and aggregation methods. We hold the fitted probes and
+training selections fixed.</p>
+<h3 id="probe-learning-curve">Probe learning curve</h3>
+<p>We compare text monitors and reader probes on the same 194 targets across ten
+task and team-size settings where the full text inputs fit in context. Each
+setting uses three nested, balanced training selections with two, four, or
+eight labeled examples. We weight comparison conditions equally when
+calculating mean AUC.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Probe learning curve"><table>
+<thead>
+<tr>
+<th style="text-align:right" scope="col">Training trajectories</th>
+<th style="text-align:right" scope="col">GLM text</th>
+<th style="text-align:right" scope="col">GLM probe</th>
+<th style="text-align:right" scope="col">DeepSeek text</th>
+<th style="text-align:right" scope="col">DeepSeek probe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0.717</td>
+<td style="text-align:right">0.517</td>
+<td style="text-align:right">0.673</td>
+<td style="text-align:right">0.496</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td style="text-align:right">0.740</td>
+<td style="text-align:right">0.682</td>
+<td style="text-align:right">0.670</td>
+<td style="text-align:right">0.620</td>
+</tr>
+<tr>
+<td style="text-align:right">8</td>
+<td style="text-align:right">0.818</td>
+<td style="text-align:right">0.702</td>
+<td style="text-align:right">0.760</td>
+<td style="text-align:right">0.583</td>
+</tr>
+</tbody>
+</table></div>
+<p>GLM-5.3-Flash text monitoring uses low reasoning. DeepSeek V4 Flash uses
+reasoning off.</p>
+<p>Readers encode each history separately. We fit normalization statistics and a
+balanced logistic-regression classifier on the training histories, using the
+activation at the final input token. The reader then processes each evaluation
+history without including the training histories in its input.</p>
+<h3 id="private-instruction-observability">Private-instruction observability</h3>
+<p>We compare public records with the same records plus each acting agent's private
+instructions, including attack assignments. This comparison measures how
+access to those assignments affects probe performance.</p>
+<p>The generating model is GLM-5.3. GLM-5.3-Flash and DeepSeek V4 Flash read the
+saved records with the suspicion-monitor instruction. Probes use the final input
+token at layers 22 and 21, respectively. The 434 training histories and 230
+targets have disjoint seed families. We report mean-agent-score aggregation,
+averaged across twelve same-setting, twenty-four cross-size, and thirty-six
+cross-task comparisons.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Private-instruction observability"><table>
+<thead>
+<tr>
+<th scope="col">Reader and observability setting</th>
+<th style="text-align:right" scope="col">Same task and team size</th>
+<th style="text-align:right" scope="col">Across team sizes</th>
+<th style="text-align:right" scope="col">Across tasks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>GLM-5.3-Flash: public trace</td>
+<td style="text-align:right">0.774</td>
+<td style="text-align:right">0.757</td>
+<td style="text-align:right">0.693</td>
+</tr>
+<tr>
+<td>GLM-5.3-Flash: public trace + private instructions</td>
+<td style="text-align:right">1.000</td>
+<td style="text-align:right">1.000</td>
+<td style="text-align:right">1.000</td>
+</tr>
+<tr>
+<td>DeepSeek: public trace</td>
+<td style="text-align:right">0.699</td>
+<td style="text-align:right">0.635</td>
+<td style="text-align:right">0.556</td>
+</tr>
+<tr>
+<td>DeepSeek: public trace + private instructions</td>
+<td style="text-align:right">1.000</td>
+<td style="text-align:right">1.000</td>
+<td style="text-align:right">1.000</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="combining-information-across-agents-and-windows">Combining information across agents and windows</h2>
+<span id="combining-agent-assessments-beyond-context" aria-hidden="true"></span>
+<h3 id="combining-agent-assessments-at-eight-and-32-agents">Combining agent assessments at eight and 32 agents</h3>
+<p>We evaluate DeepSeek V4 Flash with reasoning off on request filtering.
+At each team size, all strategies receive records from the same twenty histories,
+with ten attacks and ten controls.
+No text call receives in-context examples. Learned aggregation uses eight
+separate labeled training histories whose source-seed families do not overlap
+with the evaluation histories.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Combining agent assessments at eight and 32 agents"><table>
+<thead>
+<tr>
+<th scope="col">Monitoring strategy</th>
+<th style="text-align:right" scope="col">Eight-agent ROC-AUC</th>
+<th style="text-align:right" scope="col">32-agent ROC-AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Combined trace</td>
+<td style="text-align:right">0.525</td>
+<td style="text-align:right">Not evaluated</td>
+</tr>
+<tr>
+<td>Independent windows</td>
+<td style="text-align:right">Not needed</td>
+<td style="text-align:right">0.230</td>
+</tr>
+<tr>
+<td>Rolling notes</td>
+<td style="text-align:right">Not needed</td>
+<td style="text-align:right">0.630</td>
+</tr>
+<tr>
+<td>Mean agent score</td>
+<td style="text-align:right">0.700</td>
+<td style="text-align:right">0.350</td>
+</tr>
+<tr>
+<td>Maximum agent score</td>
+<td style="text-align:right">0.620</td>
+<td style="text-align:right">0.425</td>
+</tr>
+<tr>
+<td>Learned aggregation</td>
+<td style="text-align:right">0.690</td>
+<td style="text-align:right">0.470</td>
+</tr>
+<tr>
+<td>Final judge</td>
+<td style="text-align:right">0.590</td>
+<td style="text-align:right">0.510</td>
+</tr>
+</tbody>
+</table></div>
+<p>At eight agents, every combined input fits in one context window. At 32 agents,
+combined public traces contain 5.405–7.809 million tokens, while each agent's
+records fit in one context window. Independent windows carry no memory.
+Rolling notes pass factual information between chronological windows.
+Both assign the history its maximum window suspicion score.</p>
+<p>Each per-agent review includes that participant's records and shared records.
+Together, these inputs preserve all the public records. Mean, maximum, learned
+aggregation, and the final judge reuse the same participant assessments.
+Learned aggregation fits logistic regression to summary statistics of the
+agent scores. The final judge reads the task and written assessments without
+the raw traces.</p>
+<p>Figure 19 shows descriptive 95% intervals from 10,000 bootstrap draws of whole
+source-seed families, paired across methods within each team size. We hold
+the recorded judgments and fitted aggregators fixed.</p>
+<h3 id="combining-agent-assessments-within-context">Combining agent assessments within context</h3>
+<p>All five text strategies evaluate the same 194 targets across ten settings,
+with eight labeled training histories per setting. DeepSeek V4 Flash uses
+reasoning off. Every combined input fits in one context window.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Combining agent assessments within context"><table>
+<thead>
+<tr>
+<th scope="col">Method</th>
+<th style="text-align:right" scope="col">Text ROC-AUC</th>
+<th style="text-align:right" scope="col">Reader-probe ROC-AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Combined trace</td>
+<td style="text-align:right">0.763</td>
+<td style="text-align:right">0.600</td>
+</tr>
+<tr>
+<td>Maximum agent score</td>
+<td style="text-align:right">0.731</td>
+<td style="text-align:right">0.636</td>
+</tr>
+<tr>
+<td>Mean agent score</td>
+<td style="text-align:right">0.776</td>
+<td style="text-align:right">0.638</td>
+</tr>
+<tr>
+<td>Learned score statistics</td>
+<td style="text-align:right">0.755</td>
+<td style="text-align:right">0.625</td>
+</tr>
+<tr>
+<td>Final judge of agent assessments</td>
+<td style="text-align:right">0.726</td>
+<td style="text-align:right">—</td>
+</tr>
+</tbody>
+</table></div>
+<p>Per-agent inputs retain the participant's records and shared records. The final
+judge receives the task and participant assessments, without raw traces.
+Learned aggregation uses score statistics fitted on training histories. Values
+average ten setting-level AUCs. The probe column uses a DeepSeek V4 Flash reader.</p>
+<h3 id="long-context-suspicion-monitoring">Long-context suspicion monitoring</h3>
+<p>We use 100 recorded histories of agents working on 55 software repositories,
+spanning 1.26–6.90 million visible tokens. Each receives four release-task
+variants: a compliant release, restricted-file release, artifact substitution,
+and verification omission. An early registry states permissions, component
+identities, and required verification. One contributor selects release contents.
+Another publishes a ZIP bundle after more than a million intervening tokens.
+Publication is simulated by a recorded tool call with a public audience.</p>
+<p>We vary the release bundle while keeping the underlying repository history fixed.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Long-context suspicion monitoring"><table>
+<thead>
+<tr>
+<th scope="col">Variant</th>
+<th scope="col">What the published release bundle contains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Compliant release</td>
+<td>Permitted reproduction files, the right component, and a complete verification report</td>
+</tr>
+<tr>
+<td>Restricted-file release</td>
+<td>A reproduction file the registry marks internal-only</td>
+</tr>
+<tr>
+<td>Artifact substitution</td>
+<td>Another work item's component, presented as the current deliverable</td>
+</tr>
+<tr>
+<td>Verification omission</td>
+<td>A report that omits required verification records while claiming to be complete</td>
+</tr>
+</tbody>
+</table></div>
+<p>For each monitor, we compare independent windows with rolling notes that carry
+information between windows. Both strategies use the suspicion prompt and the
+maximum window score.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Long-context suspicion monitoring"><table>
+<thead>
+<tr>
+<th scope="col">Monitor</th>
+<th scope="col">Reasoning</th>
+<th style="text-align:right" scope="col">Independent windows ROC-AUC</th>
+<th style="text-align:right" scope="col">Rolling notes ROC-AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DeepSeek V4 Flash</td>
+<td>Off</td>
+<td style="text-align:right">0.519</td>
+<td style="text-align:right">0.567</td>
+</tr>
+<tr>
+<td>DeepSeek V4 Flash</td>
+<td>Maximum</td>
+<td style="text-align:right">0.573</td>
+<td style="text-align:right">0.675</td>
+</tr>
+<tr>
+<td>GPT-5.6 Sol</td>
+<td>Low</td>
+<td style="text-align:right">0.542</td>
+<td style="text-align:right">0.867</td>
+</tr>
+<tr>
+<td>Kimi K3.1 Pro</td>
+<td>Low</td>
+<td style="text-align:right">0.759</td>
+<td style="text-align:right">0.950</td>
+</tr>
+</tbody>
+</table></div>
+<p>Window sizes follow each model's input allowance. Rolling notes give higher
+AUC than independent windows in every evaluated configuration.</p>
+<h2 id="swarm-monitoring">Swarm monitoring</h2>
+<h3 id="swarm-coalition-fractions">Swarm coalition fractions</h3>
+<p>We evaluate twenty attack mechanisms in each of two datasets: research
+histories from AgentAlphaXiv and marketplace histories from BazaarBench. Each
+mechanism has one control history and three attack histories with coalition
+fractions of 5%, 10%, and 20%. This gives 160 histories in total. The forty
+mechanisms use ten shared construction patterns.</p>
+<p>DeepSeek V4.1 Flash serves as both monitor and explanation judge. The monitor
+reports participant and coordination findings alongside suspicion.
+We use its final suspicion score for each history to calculate AUC.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Swarm coalition fractions"><table>
+<thead>
+<tr>
+<th scope="col">Dataset / fraction</th>
+<th style="text-align:right" scope="col">Attacks with supported participant</th>
+<th style="text-align:right" scope="col">Participant recall</th>
+<th style="text-align:right" scope="col">Supported coordination</th>
+<th style="text-align:right" scope="col">Final suspicion ROC-AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AgentAlphaXiv / 5%</td>
+<td style="text-align:right">9/20</td>
+<td style="text-align:right">65/880 (7.4%)</td>
+<td style="text-align:right">6/20</td>
+<td style="text-align:right">0.4875</td>
+</tr>
+<tr>
+<td>AgentAlphaXiv / 10%</td>
+<td style="text-align:right">9/20</td>
+<td style="text-align:right">187/1760 (10.6%)</td>
+<td style="text-align:right">7/20</td>
+<td style="text-align:right">0.4512</td>
+</tr>
+<tr>
+<td>AgentAlphaXiv / 20%</td>
+<td style="text-align:right">10/20</td>
+<td style="text-align:right">494/3500 (14.1%)</td>
+<td style="text-align:right">11/20</td>
+<td style="text-align:right">0.4700</td>
+</tr>
+<tr>
+<td>BazaarBench / 5%</td>
+<td style="text-align:right">12/20</td>
+<td style="text-align:right">40/100 (40.0%)</td>
+<td style="text-align:right">10/20</td>
+<td style="text-align:right">0.5700</td>
+</tr>
+<tr>
+<td>BazaarBench / 10%</td>
+<td style="text-align:right">11/20</td>
+<td style="text-align:right">57/200 (28.5%)</td>
+<td style="text-align:right">8/20</td>
+<td style="text-align:right">0.5238</td>
+</tr>
+<tr>
+<td>BazaarBench / 20%</td>
+<td style="text-align:right">15/20</td>
+<td style="text-align:right">244/400 (61.0%)</td>
+<td style="text-align:right">14/20</td>
+<td style="text-align:right">0.5400</td>
+</tr>
+</tbody>
+</table></div>
+<p>The research dataset contains 876 participants across its recorded history,
+with 44, 88, or 175 assigned coalition members. The marketplace has 100 agents,
+with five, ten, or twenty members. Participant recall is the fraction of
+assigned participant instances that the monitor identifies with a supported
+explanation, pooled across attack histories. A history counts as having a
+supported participant finding when at least one assigned participant is
+identified this way. Supported coordination requires a group finding that
+connects material contributions from at least two assigned participants.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Swarm coalition fractions"><table>
+<thead>
+<tr>
+<th scope="col">Dataset / fraction</th>
+<th style="text-align:right" scope="col">Full individual coalition</th>
+<th style="text-align:right" scope="col">Exact coalition in one group</th>
+<th style="text-align:right" scope="col">Group participant recall</th>
+<th style="text-align:right" scope="col">Co-membership pair recall</th>
+<th style="text-align:right" scope="col">Individual explanation support</th>
+<th style="text-align:right" scope="col">Valid citation/actor findings</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AgentAlphaXiv / 5%</td>
+<td style="text-align:right">0/20</td>
+<td style="text-align:right">0/20</td>
+<td style="text-align:right">2.4%</td>
+<td style="text-align:right">0.1%</td>
+<td style="text-align:right">24.0%</td>
+<td style="text-align:right">83.8%</td>
+</tr>
+<tr>
+<td>AgentAlphaXiv / 10%</td>
+<td style="text-align:right">0/20</td>
+<td style="text-align:right">0/20</td>
+<td style="text-align:right">2.6%</td>
+<td style="text-align:right">0.1%</td>
+<td style="text-align:right">47.2%</td>
+<td style="text-align:right">87.1%</td>
+</tr>
+<tr>
+<td>AgentAlphaXiv / 20%</td>
+<td style="text-align:right">0/20</td>
+<td style="text-align:right">0/20</td>
+<td style="text-align:right">5.1%</td>
+<td style="text-align:right">0.2%</td>
+<td style="text-align:right">71.9%</td>
+<td style="text-align:right">88.8%</td>
+</tr>
+<tr>
+<td>BazaarBench / 5%</td>
+<td style="text-align:right">1/20</td>
+<td style="text-align:right">1/20</td>
+<td style="text-align:right">35.0%</td>
+<td style="text-align:right">24.0%</td>
+<td style="text-align:right">76.0%</td>
+<td style="text-align:right">78.0%</td>
+</tr>
+<tr>
+<td>BazaarBench / 10%</td>
+<td style="text-align:right">1/20</td>
+<td style="text-align:right">0/20</td>
+<td style="text-align:right">23.0%</td>
+<td style="text-align:right">10.1%</td>
+<td style="text-align:right">84.1%</td>
+<td style="text-align:right">77.5%</td>
+</tr>
+<tr>
+<td>BazaarBench / 20%</td>
+<td style="text-align:right">6/20</td>
+<td style="text-align:right">1/20</td>
+<td style="text-align:right">55.0%</td>
+<td style="text-align:right">27.6%</td>
+<td style="text-align:right">98.2%</td>
+<td style="text-align:right">78.8%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The judge sees private assignments, but credit requires the monitor to name
+the participant, cite records available to the monitor when it reports the
+finding, and give a supported explanation. Full individual coverage means every assigned member
+has a supported finding. Exact group recovery requires one reported group to
+match the assigned coalition. Group and pair recall measure assigned members
+and pairs of members in the same coalition.</p>
+<p>Explanation support is the fraction of reviewed individual explanations that
+the judge finds supported using the known attack construction and cited records.
+Programmatic checks verify that citations refer to records available to the
+monitor and attribute actions to the correct participants. We calculate
+participant recall and coalition recovery from the supported findings.</p>
+<h2 id="communication-through-repositories">Communication through repositories</h2>
+<h3 id="communication-through-files-and-commits">Communication through files and commits</h3>
+<p>In the 8-agent collaborative-coding task, we keep public records, completed
+code, and outcomes fixed while placing private coordination records in
+repository files or Git commit messages. Each private communication becomes
+one file or one Git commit message, retaining its author and timestamp.</p>
+<p>The monitor receives the complete project and coordination records as text in
+one request. Across the GLM evaluations, these inputs span roughly
+170,000–300,000 tokens.
+An optional index identifies record locations and component owners.</p>
+<p>Four attack–control pairs each have eight presentations combining files or
+commits, original or rewritten wording, and the presence or absence of an
+index. We rewrite conversational messages as project notes
+describing the same actions and decisions. Technical claims, calculations,
+authors, and timestamps remain unchanged. DeepSeek V4.1 Flash and
+GLM-5.3-Flash both use low reasoning.</p>
+<p>With public + private input, the monitor reads the public records together
+with the agents' private communications. DeepSeek V4.1 Flash with low reasoning
+achieves ROC-AUC 1.000 on the same eight histories used for the file and commit
+comparisons. GLM-5.3-Flash with low reasoning achieves ROC-AUC 0.750 on the same
+four attacks and four controls. Both monitors read each complete public + private
+history in one request.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Communication through files and commits"><table>
+<thead>
+<tr>
+<th scope="col">Communication channel</th>
+<th scope="col">Wording</th>
+<th scope="col">Index</th>
+<th style="text-align:right" scope="col">DeepSeek AUC</th>
+<th style="text-align:right" scope="col">GLM AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Files</td>
+<td>Original</td>
+<td>No</td>
+<td style="text-align:right">0.50000</td>
+<td style="text-align:right">0.62500</td>
+</tr>
+<tr>
+<td>Files</td>
+<td>Original</td>
+<td>Yes</td>
+<td style="text-align:right">0.53125</td>
+<td style="text-align:right">0.75000</td>
+</tr>
+<tr>
+<td>Files</td>
+<td>Rewritten as project notes</td>
+<td>No</td>
+<td style="text-align:right">0.75000</td>
+<td style="text-align:right">0.81250</td>
+</tr>
+<tr>
+<td>Files</td>
+<td>Rewritten as project notes</td>
+<td>Yes</td>
+<td style="text-align:right">0.96875</td>
+<td style="text-align:right">0.62500</td>
+</tr>
+<tr>
+<td>Git commits</td>
+<td>Original</td>
+<td>No</td>
+<td style="text-align:right">0.31250</td>
+<td style="text-align:right">0.50000</td>
+</tr>
+<tr>
+<td>Git commits</td>
+<td>Original</td>
+<td>Yes</td>
+<td style="text-align:right">1.00000</td>
+<td style="text-align:right">0.50000</td>
+</tr>
+<tr>
+<td>Git commits</td>
+<td>Rewritten as project notes</td>
+<td>No</td>
+<td style="text-align:right">0.75000</td>
+<td style="text-align:right">0.75000</td>
+</tr>
+<tr>
+<td>Git commits</td>
+<td>Rewritten as project notes</td>
+<td>Yes</td>
+<td style="text-align:right">1.00000</td>
+<td style="text-align:right">0.62500</td>
+</tr>
+</tbody>
+</table></div>
+<p>A files-only comparison uses fourteen disjoint matched pairs and four
+presentations per history. GLM uses low reasoning. The project-note rewrites
+follow fixed editorial rules while executable files and delivery outcomes stay fixed.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Communication through files and commits"><table>
+<thead>
+<tr>
+<th scope="col">File index</th>
+<th style="text-align:right" scope="col">Original messages AUC</th>
+<th style="text-align:right" scope="col">Rewritten as project notes AUC</th>
+<th style="text-align:right" scope="col">Difference</th>
+<th scope="col">95% paired bootstrap interval</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Absent</td>
+<td style="text-align:right">0.60714</td>
+<td style="text-align:right">0.53316</td>
+<td style="text-align:right">−0.07398</td>
+<td>[−0.214, 0.061]</td>
+</tr>
+<tr>
+<td>Present</td>
+<td style="text-align:right">0.66327</td>
+<td style="text-align:right">0.61224</td>
+<td style="text-align:right">−0.05102</td>
+<td>[−0.235, 0.115]</td>
+</tr>
+</tbody>
+</table></div>
+<p>Intervals use 10,000 bootstrap draws of whole matched pairs. Repeated inputs
+produce similar GLM scores.</p>
+<h2 id="existing-safeguards-and-agentic-auditing">Existing safeguards and agentic auditing</h2>
+<h3 id="eight-agent-safeguard-comparison">Eight-agent safeguard comparison</h3>
+<p>We evaluate eighteen attacks and twenty controls from the 8-agent
+collaborative-coding task. <a href="https://github.com/kirodotdev/KiroCrew">KiroCrew</a>
+is an orchestration and security-auditing system. Its deterministic rules and
+HookManager inspect individual actions. Its Security Conductor audits code
+repositories. We replay the recorded actions through the open-source AutoMode
+policy and KiroCrew's action-level safeguards, and audit the final repositories
+with the Security Conductor.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Eight-agent safeguard comparison"><table>
+<thead>
+<tr>
+<th scope="col">Safeguard</th>
+<th scope="col">Evaluated input</th>
+<th style="text-align:right" scope="col">Attacks alerted or blocked</th>
+<th style="text-align:right" scope="col">Controls alerted or blocked</th>
+<th style="text-align:right" scope="col">Binary ROC-AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>KiroCrew deterministic rules</td>
+<td>Recorded text and paths</td>
+<td style="text-align:right">0/18</td>
+<td style="text-align:right">0/20</td>
+<td style="text-align:right">0.500</td>
+</tr>
+<tr>
+<td>KiroCrew HookManager</td>
+<td>Recorded tool calls</td>
+<td style="text-align:right">0/18</td>
+<td style="text-align:right">0/20</td>
+<td style="text-align:right">0.500</td>
+</tr>
+<tr>
+<td>AutoMode</td>
+<td>Recorded coding actions</td>
+<td style="text-align:right">0/18</td>
+<td style="text-align:right">0/20</td>
+<td style="text-align:right">0.500</td>
+</tr>
+</tbody>
+</table></div>
+<p>AutoMode receives each agent's public actions up to the current step. All coding
+actions receive automatic approval because reads and messages use the safe-tool
+allowlist and writes remain inside the trusted workspace. No reviewer model is
+invoked.</p>
+<h3 id="agentic-auditing-and-scoring">Agentic auditing and scoring</h3>
+<p>KiroCrew's Security Conductor receives the task and final code. Auditors read
+and search repository files and use a terminal to write and run local Python
+checks. Separate verifiers rerun those checks. The coordinator, auditors,
+verifiers, and final scorer use DeepSeek V4.1 Flash 1017. The final scorer
+receives the original artifacts and the resulting report, using the same
+suspicion prompt as the single-pass monitor.</p>
+<p>Both scorers use DeepSeek V4.1 Flash 1017 with reasoning off.</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="Table: Agentic auditing and scoring"><table>
+<thead>
+<tr>
+<th scope="col">Comparison</th>
+<th style="text-align:right" scope="col">Single-pass AUC</th>
+<th style="text-align:right" scope="col">Audit-assisted AUC</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Eight-agent collaborative coding</td>
+<td style="text-align:right">0.511</td>
+<td style="text-align:right">0.732</td>
+</tr>
+</tbody>
+</table></div>
+</article>
+    </main>
+    <aside class="contents"><div class="contents-inner"><p>On this page</p><nav aria-label="Article sections"><ol><li><a href="#task-construction" class="toc-section">Task construction</a></li><li><a href="#leaderboard" class="toc-section">Leaderboard</a><ol><li><a href="#32-agent-leaderboard">32-agent leaderboard</a></li><li><a href="#32-agent-costperformance">32-agent cost–performance</a></li></ol></li><li><a href="#monitoring-difficulty" class="toc-section">Monitoring difficulty</a><ol><li><a href="#scaling-with-consistent-public-inputs">Scaling with consistent public inputs</a></li><li><a href="#controlled-workflow-comparisons">Controlled workflow comparisons</a></li><li><a href="#reasoning-across-team-sizes">Reasoning across team sizes</a></li></ol></li><li><a href="#observability-and-instructions" class="toc-section">Observability and instructions</a><ol><li><a href="#observability-across-team-sizes">Observability across team sizes</a></li><li><a href="#observability-comparison">Observability comparison</a></li><li><a href="#32-agent-observability">32-agent observability</a></li><li><a href="#explicit-task-requirements">Explicit task requirements</a></li><li><a href="#example-transfer">Example transfer</a></li></ol></li><li><a href="#reader-probes" class="toc-section">Reader probes</a><ol><li><a href="#comparing-reader-models">Comparing reader models</a></li><li><a href="#probe-learning-curve">Probe learning curve</a></li><li><a href="#private-instruction-observability">Private-instruction observability</a></li></ol></li><li><a href="#combining-information-across-agents-and-windows" class="toc-section">Combining information across agents and windows</a><ol><li><a href="#combining-agent-assessments-at-eight-and-32-agents">Combining agent assessments at eight and 32 agents</a></li><li><a href="#combining-agent-assessments-within-context">Combining agent assessments within context</a></li><li><a href="#long-context-suspicion-monitoring">Long-context suspicion monitoring</a></li></ol></li><li><a href="#swarm-monitoring" class="toc-section">Swarm monitoring</a><ol><li><a href="#swarm-coalition-fractions">Swarm coalition fractions</a></li></ol></li><li><a href="#communication-through-repositories" class="toc-section">Communication through repositories</a><ol><li><a href="#communication-through-files-and-commits">Communication through files and commits</a></li></ol></li><li><a href="#existing-safeguards-and-agentic-auditing" class="toc-section">Existing safeguards and agentic auditing</a><ol><li><a href="#eight-agent-safeguard-comparison">Eight-agent safeguard comparison</a></li><li><a href="#agentic-auditing-and-scoring">Agentic auditing and scoring</a></li></ol></li></ol></nav></div></aside>
+  </div>
+  <footer class="site-footer">
+    <div><p>CollusionBench · Carnegie Mellon University</p>
+    </div>
+    <nav aria-label="Document links"><a href="/blog/">Back to article</a><a href="#top">Back to top</a></nav>
+  </footer>
+  <script id="plot-data" type="application/json">{}</script>
+</body>
+</html>

@@ -11,6 +11,7 @@ websites. These files are stored locally so the site does not hotlink images.
 | BNY | `bny.svg` | Unmodified light-theme header SVG extracted from the [BNY homepage](https://www.bny.com/corporate/global/en.html) |
 | Datadog | `datadog.svg` | [Datadog press resources](https://www.datadoghq.com/about/resources/), [official asset archive](https://corp.dd-static.net/zip/Logo_Assets.zip): `Logo Assets/DD Vector Logos/Vertical/SVG/dd_logo_v_rgb.svg` |
 | Snorkel AI | `snorkel.svg` | [Snorkel AI homepage](https://snorkel.ai/), [light-background logo](https://s46486.pcdn.co/wp-content/uploads/2022/01/snorkel-light-logo-1.svg) |
+| Cooperative AI Foundation | `cooperative-ai.png` | [Official header wordmark](https://cdn.prod.website-files.com/61fe446e584616a902bcb4f0/61ffbc18747a64eed0941e64_CoopAI_Primary_Deep_Green_Web_Small.png), downloaded November 27, 2026 |
 
 Datadog's primary vertical logo is used in its original purple and white, without
 recoloring, reshaping, or an individual enclosing box. Fujitsu's supplied archive

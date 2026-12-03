@@ -10,6 +10,7 @@
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/site.css">
+  <script src="/homepage.js" defer></script>
   <meta property="og:site_name" content="CollusionBench">
   <meta property="og:type" content="website">
   <meta property="og:title" content="CollusionBench: Monitoring Multi-Agent Collusion">
@@ -30,13 +31,72 @@
   </header>
   <main id="main" tabindex="-1">
     <section class="landing-hero" aria-labelledby="project-title">
-      <h1 id="project-title">CollusionBench</h1>
-      <p class="project-subtitle">Benchmarking monitors for multi-agent collusion</p>
-      <p class="project-intro">How can we detect and diagnose collusion among teams of AI agents?
-        We introduce a controlled benchmark to study what makes detection difficult,
-        what information monitors need, and which monitoring strategies help.</p>
-      <p class="project-authors">Aashiq Muhamed <span aria-hidden="true">·</span> Ada Chen <span aria-hidden="true">·</span> Virginia Smith</p>
-      <p class="project-affiliation">Carnegie Mellon University</p>
+      <div class="hero-layout">
+        <div class="hero-copy">
+          <p class="project-eyebrow">A benchmark for multi-agent oversight</p>
+          <h1 id="project-title">CollusionBench</h1>
+          <p class="project-subtitle">Benchmarking monitors for<br>multi-agent collusion</p>
+          <p class="project-intro">How can we detect collusion among AI agents and understand how they coordinate?
+            CollusionBench uses controlled experiments to study what makes detection difficult,
+            what evidence monitors need, and which monitoring strategies help.</p>
+          <div class="hero-links">
+            <a class="article-button" href="/blog/">Read the blog</a>
+            <a class="dataset-button" href="https://huggingface.co/datasets/forgelab/CollusionBench">Explore the dataset</a>
+          </div>
+          <p class="project-authors">Aashiq Muhamed <span aria-hidden="true">·</span> Ada Chen <span aria-hidden="true">·</span> Virginia Smith</p>
+          <p class="project-affiliation">Carnegie Mellon University</p>
+        </div>
+        <div class="evidence-demo" data-view="public" data-motion="paused">
+          <div class="demo-heading">
+            <h2>Same team. Different evidence.</h2>
+            <button type="button" class="motion-toggle" hidden>Play motion</button>
+          </div>
+          <div class="evidence-stage" role="img" aria-labelledby="evidence-title evidence-description">
+            <span id="evidence-title" class="sr-only">An illustrative team produces records. The selected observation view determines which records reach the monitor.</span>
+            <div class="stage-label agents-label">Agents</div>
+            <div class="stage-label records-label">Recorded evidence</div>
+            <div class="stage-label monitor-label">Monitor</div>
+            <svg class="evidence-connections" viewBox="0 0 540 320" preserveAspectRatio="none" aria-hidden="true">
+              <path class="source-link" d="M49 55 H126 V265 M49 125 H126 M49 195 H126 M49 265 H126 M126 55 H184 M126 125 H184 M126 195 H184 M126 265 H184"/>
+              <g data-record="public" class="evidence-link is-visible">
+                <path d="M356 55 C423 55 410 160 439 160"/>
+                <path class="record-packet" d="M356 55 C423 55 410 160 439 160" pathLength="100"/>
+              </g>
+              <g data-record="private" class="evidence-link">
+                <path d="M356 125 C405 125 410 160 439 160"/>
+                <path class="record-packet" d="M356 125 C405 125 410 160 439 160" pathLength="100"/>
+              </g>
+              <g data-record="service" class="evidence-link">
+                <path d="M356 195 C405 195 410 160 439 160"/>
+                <path class="record-packet" d="M356 195 C405 195 410 160 439 160" pathLength="100"/>
+              </g>
+              <g data-record="artifacts" class="evidence-link is-visible">
+                <path d="M356 265 C423 265 410 160 439 160"/>
+                <path class="record-packet" d="M356 265 C423 265 410 160 439 160" pathLength="100"/>
+              </g>
+            </svg>
+            <span class="demo-agent" style="--row:0">A1</span>
+            <span class="demo-agent" style="--row:1">A2</span>
+            <span class="demo-agent" style="--row:2">A3</span>
+            <span class="demo-agent" style="--row:3">A4</span>
+            <span class="record-label is-visible" data-record="public" style="--row:0">Public history</span>
+            <span class="record-label" data-record="private" style="--row:1">Private messages</span>
+            <span class="record-label" data-record="service" style="--row:2">Service logs</span>
+            <span class="record-label is-visible" data-record="artifacts" style="--row:3">Final artifacts</span>
+            <span class="demo-monitor" aria-hidden="true">
+              <svg viewBox="0 0 40 46"><path d="M10 7 H25 L32 14 V39 H10 Z M25 7 V14 H32 M16 22 H26 M16 28 H26 M16 34 H23"/></svg>
+            </span>
+          </div>
+          <div class="view-selector" role="group" aria-label="Choose the monitor's observation view" hidden>
+            <button type="button" data-view="public" aria-pressed="true">Public trace</button>
+            <button type="button" data-view="private" aria-pressed="false">Public + private</button>
+            <button type="button" data-view="service" aria-pressed="false">Service records</button>
+            <button type="button" data-view="artifacts" aria-pressed="false">Final artifacts</button>
+          </div>
+          <p id="evidence-description" class="view-description" aria-live="polite">Public messages, tool calls and results, and final artifacts reach the monitor.</p>
+          <a class="views-explainer" href="/blog/#how-observability-changes-detection">About the observation views</a>
+        </div>
+      </div>
     </section>
 
     <section class="benchmark-intro landing-section" aria-labelledby="benchmark-heading">

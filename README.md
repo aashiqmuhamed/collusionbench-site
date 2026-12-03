@@ -21,6 +21,13 @@ The primary domain is [collusionbench.ai](https://collusionbench.ai/).
 - `/blog/`: the full article, with interactive figures and sortable results.
 - `/methods/`: methods and detailed results.
 
+The homepage includes an illustrative animation of the four observation views.
+Its controls select which records reach the monitor; it does not simulate monitor
+scores. Motion can be paused, starts paused for reduced-motion preferences, and
+stops when the diagram is offscreen or the tab is hidden. Without JavaScript, the
+public-trace diagram remains visible. Edit `index.html`, `site.css`, and
+`homepage.js` for the homepage design.
+
 All article assets are served from this domain. The site does not embed or
 redirect through ChatGPT. Code is labeled **Coming soon** until its release.
 

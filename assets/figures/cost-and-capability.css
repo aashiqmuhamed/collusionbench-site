@@ -1,0 +1,38 @@
+#monitor-cost-capability { max-width: 100%; }
+#monitor-cost-capability img { display: block; width: 100%; min-width: 0; height: auto; }
+#monitor-cost-capability .model-chart { position: relative; background: white; color: #30333c; }
+#monitor-cost-capability .compact-plot { display: none; width: 100%; height: auto; font: 12px system-ui, sans-serif; }
+#monitor-cost-capability .model-chart.compact img { display: none; }
+#monitor-cost-capability .model-chart.compact .compact-plot { display: block; }
+#monitor-cost-capability .compact-plot text { fill: currentColor; }
+#monitor-cost-capability .compact-plot .panel-title { font-weight: 600; font-size: 14px; }
+#monitor-cost-capability .compact-plot .axis-label { fill: #52596b; font-size: 11px; }
+#monitor-cost-capability .compact-plot .grid { stroke: #e2e5ed; }
+#monitor-cost-capability .compact-plot .chance { stroke: #616878; stroke-dasharray: 4 3; }
+#monitor-cost-capability .model-points { position: absolute; inset: 0; touch-action: pan-y pinch-zoom; }
+#monitor-cost-capability .model-point {
+  position: absolute; transform: translate(-50%, -50%); width: 28px; height: 28px;
+  padding: 0; border: 0; background: transparent; border-radius: 50%; cursor: pointer; touch-action: none;
+}
+#monitor-cost-capability .model-point.active::after {
+  content: ""; position: absolute; inset: 50% auto auto 50%; transform: translate(-50%, -50%);
+  width: 16px; height: 16px; border: 2px solid #4554a1; border-radius: 50%;
+}
+#monitor-cost-capability .model-point:focus-visible { outline: 2px solid #4554a1; outline-offset: 0; }
+#monitor-cost-capability .model-values {
+  box-sizing: border-box; position: absolute; z-index: 2; pointer-events: none;
+  width: max-content; max-width: calc(100% - 8px); padding: .5rem .7rem;
+  background: #303b61; color: white; border-radius: 4px; box-shadow: 0 3px 14px #26315c22;
+  font: 13px/1.45 system-ui, sans-serif; font-variant-numeric: tabular-nums;
+}
+#monitor-cost-capability .model-values > * { display: block; }
+#monitor-cost-capability .model-hint { margin: .4rem .7rem .65rem; font-size: .85rem; }
+@media (pointer: coarse) {
+  #monitor-cost-capability .model-point { width: 44px; height: 44px; }
+}
+@media print {
+  #monitor-cost-capability .model-chart.compact img { display: block; }
+  #monitor-cost-capability .model-chart .compact-plot,
+  #monitor-cost-capability .model-points, #monitor-cost-capability .model-values,
+  #monitor-cost-capability .model-hint { display: none !important; }
+}

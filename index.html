@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="CollusionBench is a controlled benchmark for detecting and diagnosing collusion among teams of AI agents. Explore the dataset and read our findings.">
+  <meta name="color-scheme" content="light">
+  <title>CollusionBench | Monitoring Multi-Agent Collusion</title>
+  <link rel="canonical" href="https://collusionbench.ai/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/site.css">
+  <meta property="og:site_name" content="CollusionBench">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CollusionBench: Monitoring Multi-Agent Collusion">
+  <meta property="og:description" content="A controlled benchmark for detecting and diagnosing collusion among teams of AI agents.">
+  <meta property="og:url" content="https://collusionbench.ai/">
+</head>
+<body class="landing-page" id="top">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <svg class="icon-sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <!-- Font Awesome Free 5.15.4 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) -->
+    <symbol id="icon-robot" viewBox="0 0 640 512"><path d="M32,224H64V416H32A31.96166,31.96166,0,0,1,0,384V256A31.96166,31.96166,0,0,1,32,224Zm512-48V448a64.06328,64.06328,0,0,1-64,64H160a64.06328,64.06328,0,0,1-64-64V176a79.974,79.974,0,0,1,80-80H288V32a32,32,0,0,1,64,0V96H464A79.974,79.974,0,0,1,544,176ZM264,256a40,40,0,1,0-40,40A39.997,39.997,0,0,0,264,256Zm-8,128H192v32h64Zm96,0H288v32h64ZM456,256a40,40,0,1,0-40,40A39.997,39.997,0,0,0,456,256Zm-8,128H384v32h64ZM640,256V384a31.96166,31.96166,0,0,1-32,32H576V224h32A31.96166,31.96166,0,0,1,640,256Z"/></symbol>
+    <symbol id="icon-file-alt" viewBox="0 0 384 512"><path d="M224 136V0H24C10.7 0 0 10.7 0 24v464c0 13.3 10.7 24 24 24h336c13.3 0 24-10.7 24-24V160H248c-13.2 0-24-10.8-24-24zm64 236c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12v8zm0-64c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12v8zm0-72v8c0 6.6-5.4 12-12 12H108c-6.6 0-12-5.4-12-12v-8c0-6.6 5.4-12 12-12h168c6.6 0 12 5.4 12 12zm96-114.1v6.1H256V0h6.1c6.4 0 12.5 2.5 17 7l97.9 98c4.5 4.5 7 10.6 7 16.9z"/></symbol>
+    <symbol id="icon-search" viewBox="0 0 512 512"><path d="M505 442.7L405.3 343c-4.5-4.5-10.6-7-17-7H372c27.6-35.3 44-79.7 44-128C416 93.1 322.9 0 208 0S0 93.1 0 208s93.1 208 208 208c48.3 0 92.7-16.4 128-44v16.3c0 6.4 2.5 12.5 7 17l99.7 99.7c9.4 9.4 24.6 9.4 33.9 0l28.3-28.3c9.4-9.4 9.4-24.6.1-34zM208 336c-70.7 0-128-57.2-128-128 0-70.7 57.2-128 128-128 70.7 0 128 57.2 128 128 0 70.7-57.2 128-128 128z"/></symbol>
+    <symbol id="icon-code" viewBox="0 0 640 512"><path d="M278.9 511.5l-61-17.7c-6.4-1.8-10-8.5-8.2-14.9L346.2 8.7c1.8-6.4 8.5-10 14.9-8.2l61 17.7c6.4 1.8 10 8.5 8.2 14.9L293.8 503.3c-1.9 6.4-8.5 10.1-14.9 8.2zm-114-112.2l43.5-46.4c4.6-4.9 4.3-12.7-.8-17.2L117 256l90.6-79.7c5.1-4.5 5.5-12.3.8-17.2l-43.5-46.4c-4.5-4.8-12.1-5.1-17-.5L3.8 247.2c-5.1 4.7-5.1 12.8 0 17.5l144.1 135.1c4.9 4.6 12.5 4.4 17-.5zm327.2.6l144.1-135.1c5.1-4.7 5.1-12.8 0-17.5L492.1 112.1c-4.8-4.5-12.4-4.3-17 .5L431.6 159c-4.6 4.9-4.3 12.7.8 17.2L523 256l-90.6 79.7c-5.1 4.5-5.5 12.3-.8 17.2l43.5 46.4c4.5 4.9 12.1 5.1 17 .6z"/></symbol>
+    <symbol id="icon-clipboard-check" viewBox="0 0 384 512"><path d="M336 64h-80c0-35.3-28.7-64-64-64s-64 28.7-64 64H48C21.5 64 0 85.5 0 112v352c0 26.5 21.5 48 48 48h288c26.5 0 48-21.5 48-48V112c0-26.5-21.5-48-48-48zM192 40c13.3 0 24 10.7 24 24s-10.7 24-24 24-24-10.7-24-24 10.7-24 24-24zm121.2 231.8l-143 141.8c-4.7 4.7-12.3 4.6-17-.1l-82.6-83.3c-4.7-4.7-4.6-12.3.1-17L99.1 285c4.7-4.7 12.3-4.6 17 .1l46 46.4 106-105.2c4.7-4.7 12.3-4.6 17 .1l28.2 28.4c4.7 4.8 4.6 12.3-.1 17z"/></symbol>
+    <symbol id="icon-project-diagram" viewBox="0 0 640 512"><path d="M384 320H256c-17.67 0-32 14.33-32 32v128c0 17.67 14.33 32 32 32h128c17.67 0 32-14.33 32-32V352c0-17.67-14.33-32-32-32zM192 32c0-17.67-14.33-32-32-32H32C14.33 0 0 14.33 0 32v128c0 17.67 14.33 32 32 32h95.72l73.16 128.04C211.98 300.98 232.4 288 256 288h.28L192 175.51V128h224V64H192V32zM608 0H480c-17.67 0-32 14.33-32 32v128c0 17.67 14.33 32 32 32h128c17.67 0 32-14.33 32-32V32c0-17.67-14.33-32-32-32z"/></symbol>
+    <symbol id="icon-filter" viewBox="0 0 512 512"><path d="M487.976 0H24.028C2.71 0-8.047 25.866 7.058 40.971L192 225.941V432c0 7.831 3.821 15.17 10.237 19.662l80 55.98C298.02 518.69 320 507.493 320 487.98V225.941l184.947-184.97C520.021 25.896 509.338 0 487.976 0z"/></symbol>
+  </svg>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="wordmark" href="/" aria-current="page">CollusionBench</a>
+      <nav class="resource-nav" aria-label="Project resources">
+        <a href="https://huggingface.co/datasets/forgelab/CollusionBench">Dataset</a>
+        <span class="resource-pending" aria-label="Code, coming soon">Code <span class="soon-label">Coming soon</span></span>
+        <a class="blog-link" href="/blog/">Blog</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <section class="landing-hero" aria-labelledby="project-title">
+      <div class="hero-layout">
+        <div class="hero-copy">
+          <p class="project-eyebrow">A benchmark for multi-agent oversight</p>
+          <h1 id="project-title">CollusionBench</h1>
+          <p class="project-subtitle">Benchmarking monitors for<br>multi-agent collusion</p>
+          <p class="project-intro">How can we detect collusion among AI agents and understand how they coordinate?
+            CollusionBench uses controlled experiments to study what makes detection difficult,
+            what evidence monitors need, and which monitoring strategies help.</p>
+          <div class="hero-links">
+            <a class="article-button" href="/blog/">Read the blog</a>
+            <a class="dataset-button" href="https://huggingface.co/datasets/forgelab/CollusionBench">Explore the dataset</a>
+          </div>
+        </div>
+        <div class="benchmark-overview" role="group" aria-label="CollusionBench overview">
+          <ol class="overview-steps">
+            <li class="overview-step">
+              <h2>Define the task</h2>
+              <div class="overview-boxes">
+                <p class="overview-box">Assigned task</p>
+                <p class="overview-box is-attack">Attacker objective</p>
+              </div>
+              <p class="overview-agents" aria-hidden="true"><svg class="icon"><use href="#icon-robot"/></svg><svg class="icon"><use href="#icon-robot"/></svg><svg class="icon"><use href="#icon-robot"/></svg></p>
+              <p class="overview-note">Attack and control traces</p>
+            </li>
+            <li class="overview-step">
+              <h2>Vary conditions</h2>
+              <ul class="overview-conditions">
+                <li>Team size + components</li>
+                <li>Coalition size</li>
+                <li>Communication channels</li>
+                <li>Monitor observability</li>
+                <li>Context length</li>
+              </ul>
+            </li>
+            <li class="overview-step">
+              <h2>Compare monitors</h2>
+              <p class="overview-note">Same traces and access</p>
+              <svg class="overview-compare" viewBox="0 0 132 86" aria-hidden="true">
+                <use href="#icon-file-alt" x="55.5" y="0" width="21" height="28"/>
+                <path d="M66 32 V41 H30 V47 M66 41 H102 V47"/>
+                <polygon points="25,46 35,46 30,54"/><polygon points="97,46 107,46 102,54"/>
+                <use href="#icon-search" x="17" y="59" width="26" height="26"/>
+                <use href="#icon-search" x="89" y="59" width="26" height="26"/>
+              </svg>
+              <p class="overview-note">Detection performance</p>
+            </li>
+          </ol>
+          <p class="overview-tasks-label" id="overview-tasks">Four scaling tasks</p>
+          <ul class="overview-tasks" aria-labelledby="overview-tasks">
+            <li><svg class="icon" aria-hidden="true"><use href="#icon-code"/></svg><span>Collaborative coding</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#icon-clipboard-check"/></svg><span>Security review</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#icon-project-diagram"/></svg><span>Evaluator assignment</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#icon-filter"/></svg><span>Request filtering</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-findings landing-section" aria-labelledby="findings-heading">
+      <div class="section-intro">
+        <h2 id="findings-heading">What we find</h2>
+        <p>The experiments span collaborative coding, security review,
+          evaluator assignment, and request filtering.</p>
+      </div>
+      <div class="finding-list">
+        <div class="finding-row">
+          <h3><a href="/blog/#what-makes-detection-difficult">Growing workflows can make detection harder</a></h3>
+          <p>Detection can become harder as teams grow and the amount of work
+            increases. Even unrelated background activity can substantially reduce
+            detection when all relevant information fits in one context window.</p>
+        </div>
+        <div class="finding-row">
+          <h3><a href="/blog/#how-observability-changes-detection">More access does not always help</a></h3>
+          <p>Private communication can reveal coordination, but longer traces can make
+            attacks harder to identify. How we present and combine records matters.</p>
+        </div>
+        <div class="finding-row">
+          <h3><a href="/blog/#monitoring-beyond-suspicion-scores">Monitoring should go beyond suspicion scores</a></h3>
+          <p>We argue that benchmarks should also measure whether monitors identify
+            participants, explain their coordination, and support their findings
+            with cited records.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="article-invitation landing-section" aria-labelledby="article-heading">
+      <div class="invitation-copy">
+        <h2 id="article-heading">Explore the experiments</h2>
+        <p>Read the full article or use the released datasets to evaluate your own monitor.</p>
+      </div>
+      <div class="resource-actions">
+        <a class="article-button" href="/blog/">Read the blog</a>
+        <a class="dataset-button" href="https://huggingface.co/datasets/forgelab/CollusionBench">Explore the dataset</a>
+      </div>
+    </section>
+
+    <section class="landing-supporters landing-section" aria-labelledby="supporters-heading">
+      <h2 id="supporters-heading">Supported by</h2>
+      <div class="supporters"><ul>
+        <li><a href="https://www.amazon.com/" aria-label="Amazon"><img class="amazon" src="/assets/sponsors/amazon.png" alt="Amazon" width="120" height="40" loading="lazy"></a></li>
+        <li><a href="https://www.bny.com/" aria-label="BNY"><img class="bny" src="/assets/sponsors/bny.svg" alt="BNY" width="120" height="26" loading="lazy"></a></li>
+        <li><a href="https://www.datadoghq.com/" aria-label="Datadog"><img class="datadog" src="/assets/sponsors/datadog.svg" alt="Datadog" width="76" height="76" loading="lazy"></a></li>
+        <li><a href="https://global.fujitsu/" aria-label="Fujitsu"><img class="fujitsu" src="/assets/sponsors/fujitsu.gif" alt="Fujitsu" width="78" height="38" loading="lazy"></a></li>
+        <li><a href="https://snorkel.ai/" aria-label="Snorkel AI"><img class="snorkel" src="/assets/sponsors/snorkel.svg" alt="Snorkel AI" width="119" height="35" loading="lazy"></a></li>
+        <li><a href="https://www.cooperativeai.com/foundation" aria-label="Cooperative AI Foundation"><img class="cooperative-ai" src="/assets/sponsors/cooperative-ai.png" alt="Cooperative AI Foundation" width="501" height="61" loading="lazy"></a></li>
+      </ul></div>
+    </section>
+  </main>
+  <footer class="site-footer has-contact">
+    <section class="contact-panel" id="contact" aria-labelledby="contact-heading">
+      <div class="contact-copy">
+        <h2 id="contact-heading">Get in touch</h2>
+        <p>We welcome questions, feedback, and ideas for collaboration.</p>
+      </div>
+      <address class="contact-person">
+        <span>Aashiq Muhamed</span>
+        <a class="contact-email" href="mailto:amuhamed@cs.cmu.edu">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+          <span>amuhamed@cs.cmu.edu</span>
+        </a>
+      </address>
+    </section>
+    <div class="footer-base"><p>CollusionBench</p></div>
+  </footer>
+</body>
+</html>
